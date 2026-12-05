@@ -87,10 +87,12 @@ already do; the gaps found are in the status table at the end.
 
 ## 6. Offline, install and updates
 
-- **Works offline:** a service worker with a list of every app file (`APP_FILES`) and a cache name to bump. Fetch
-  **network first with `cache: "no-cache"`** (GitHub Pages lets browsers keep files for 10 minutes; without it a phone
-  mixes new HTML with old JS), and fall back to the saved copy when offline or when the site answers with an error.
-  A new JS file not in `APP_FILES` is a bug: check it in the test.
+- **Works offline:** a service worker with a cache name to bump. Fetch **network first with `cache: "no-cache"`**
+  (GitHub Pages lets browsers keep files for 10 minutes; without it a phone mixes new HTML with old JS), and fall
+  back to the saved copy when offline or when the site answers with an error. Preferred: a list of every app file
+  (`APP_FILES`, Kitchen) saved at install, so even a screen never opened before works offline; a new JS file missing
+  from the list is a bug, checked in the test. Saving files as they are fetched (Budgeting) also works, but only for
+  screens opened once online.
 - **Installs to the home screen:** `manifest.webmanifest` with name, short name, 192 and 512 px icons (plus a
   maskable one), `display: standalone`, theme and background colours. Offer installing once, in Settings.
 - **Keeps its data:** call `navigator.storage.persist()` once there is data worth keeping. Backup to a file from the
@@ -116,7 +118,7 @@ already do; the gaps found are in the status table at the end.
   frosted glass or pictures (check the worst spot of the background).
 - **Never colour alone:** every status also has a word, a symbol or a number (Kitchen pantry: Have / Low / Out labels;
   Budgeting: the pace in %). Pairs that must look different also differ for red-green colour blindness.
-- **Light and dark** both designed and tested; follow the phone's setting, with a switch in Settings.
+- **Light and dark** both designed and tested; follow the phone's setting by default.
 - **Motion** helps the user follow where something went (a sheet rising, a card flying off) and is short
   (150–300 ms). With `prefers-reduced-motion`, swap movement for a fade or nothing.
 
@@ -171,7 +173,7 @@ of `css/style.css`; STYLE.md says why they look that way, the CSS holds the valu
 | Undo toast instead of questions | ✓ mostly; **2 × `confirm()`** left (Purchases "Put all back", Settings "Forget this phone") | ✓ |
 | Money and amounts: `inputmode="decimal"`, comma | ✓ | n/a (quantities: check) |
 | Back closes sheet/dialog, pages have addresses | ✓ (hash pages, native dialog) | ✓ (hash routes) |
-| Offline, `no-cache` fetch | ✓ | ✓ |
+| Offline, `no-cache` fetch | ✓ (files saved as fetched, no `APP_FILES` list) | ✓ (`APP_FILES`) |
 | Update banner | ✓ | **none**: a reload gets the new version, the letter by the title shows it |
 | `storage.persist()`, backup file | ✓ | ✓ |
 | Wake lock | n/a | ✓ |
