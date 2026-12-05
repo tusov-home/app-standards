@@ -131,6 +131,15 @@ a gap, update the status table at the end of `mobile.md`.
 - Keep the README current: what the app is, how to use it, keyboard shortcuts, files and folders, privacy, credits.
 - For tools in a repo, keep updates quick with a minimum of clicks: work in the repo, commit the changed source plus the new `dist/` file, and tell him which file to open.
 
+## 7b. Code hygiene (global rule, every app)
+Regularly check for **dead code, duplicate logic, unused components and unnecessary complexity**, and suggest cleanup.
+- **When:** at the end of every larger change, whenever a file passes ~400 lines, and before each MINOR/MAJOR version bump.
+- **What to look for:** functions, CSS classes, DOM ids and files nothing uses any more; the same logic in two places (move it to `lib/` or `shared/`); leftover flags, commented-out blocks and old migration paths that are no longer reachable; abstractions with one caller; settings nobody can change.
+- **How:** search for each export and selector before calling it unused (`grep -rn`); for work tools, let `build.py` print a short list of unreferenced functions as a warning, never a build failure.
+- **Suggest, don't silently delete:** list the findings in a short "Cleanup suggestions" block (file, what, why it is safe, estimated lines saved), then do the ones he agrees to. Pure removals with no behaviour change can go in the same delivery if tests stay green.
+- Every cleanup keeps old data files loading, runs the full unit and UI tests, and is logged in CHANGELOG.md as "Cleanup".
+- Ideas that are bigger than a quick tidy go into TODO.md under *Ideas*.
+
 ## 8. Teaching as we go (Tõnis wants to learn)
 After each change, add a short **"What changed, and why"** (2–4 sentences, plain words):
 - name the files touched and what each is responsible for;
