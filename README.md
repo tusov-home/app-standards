@@ -6,7 +6,26 @@ The shared rules for every app Tõnis builds, in one place. This repo holds the 
 ```
 home-web-app-builder/SKILL.md   good practice for every app (layer 1) and where to find the rest
 home-web-app-builder/mobile.md  the phone app standard (layer 2): Budgeting, Kitchen, household and choir apps
+tests/phone_checks.py           the shared phone checks every phone app runs (mobile.md §14)
+tests/vendor/axe.min.js         axe-core 4.14.1 (accessibility checker, MPL-2.0, see axe-LICENSE.txt)
 ```
+
+## Shared phone checks
+
+One copy of the checks that are the same in every phone app. Each app keeps only `tests/phone.config.json`
+(its pages, how to load made-up example data, its dialogs, the field to type in, its bottom bars) and runs, from
+its own folder, with this repo cloned next to it:
+
+```
+python3 ../app-standards/tests/phone_checks.py tests/phone.config.json
+```
+
+It prints `ok` / `FAIL` per check and writes `tests/screenshots/phone-checks.json` in the app. What it checks is
+listed at the top of `phone_checks.py`. Config keys: `pages` (name → hash), `start`, `setup` (steps: `js`,
+`click`, `key`, `fill`, `upload`, `goto`, `reload`, `wait`), `fixed_time`, `block` (URL patterns answered
+offline, e.g. the sync service), `dialogs` (name, page, open steps, optional `scope`), `typing` (page, field,
+bars), `skip_targets`, `axe_skip_rules` (only with a reason in a comment next to it in the app's CLAUDE.md),
+`error_banner`, `offline` (page and a text that must show).
 
 ## Three layers
 

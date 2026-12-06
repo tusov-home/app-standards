@@ -1,0 +1,342 @@
+"""
+Shared phone checks (mobile.md §14): the checks that are the same in every phone app, in one copy.
+
+Every app keeps only a small config (tests/phone.config.json: its pages, how to put in made-up example
+data, which field to type in, which bars sit at the bottom) and runs this file from its own folder:
+
+    git clone https://github.com/tusov-home/app-standards ../app-standards   # once, next to the app
+    python3 ../app-standards/tests/phone_checks.py tests/phone.config.json
+
+What it checks (rule numbers from mobile.md):
+  static   viewport tag (§1), content security policy (§12), no confirm() (§4), APP_FILES complete (§7)
+  phone    on every page (Pixel 7): tap targets ≥ 44 px (§2), text ≥ 12 px (§11), axe: no serious or
+           critical findings (§9); the same inside the listed dialogs
+  widths   340 / 360 / 412 px in light and dark, landscape 915 × 412, text at 200 %: no sideways scrolling
+  typing   focusing a text field: other bottom bars step aside, the field is on screen and not covered (§1)
+  safety   a request to another site is blocked (§12), an unexpected error shows the banner (§4),
+           the app opens offline with its data (§7), no page errors
+Screenshots go to <app>/tests/screenshots/phone-*.png; a JSON summary to tests/screenshots/phone-checks.json.
+Exit code 0 only when every check passes.
+"""
+import functools
+import json
+import re
+import socket
+import sys
+import threading
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+HERE = Path(__file__).resolve().parent
+AXE = HERE / "vendor" / "axe.min.js"
+
+results = []   # (section, name, ok, detail)
+errors = []    # page errors / console errors seen during the run
+
+
+def check(section, name, ok, detail=""):
+    results.append((section, name, bool(ok), detail))
+    print(("  ok   " if ok else "  FAIL ") + f"[{section}] {name}" + (f" — {detail}" if detail and not ok else ""))
+
+
+# ---------- what is measured inside the page ----------
+
+MEASURE = """(scope) => {
+  const root = scope ? document.querySelector(scope) : document;
+  const skip = %SKIP%;
+  const visible = (el) => { const r = el.getBoundingClientRect(); const st = getComputedStyle(el);
+    return r.width > 0 && r.height > 0 && st.visibility !== 'hidden' && st.display !== 'none'
+      && !el.closest('[hidden], details:not([open]) > :not(summary)'); };
+  const small = [];
+  const sel = 'button, a[href], [role="button"], input:not([type="hidden"]), select, summary, label:has(> input[type="radio"])';
+  for (const el of root.querySelectorAll(sel)) {
+    if (!visible(el) || skip.some((s) => el.closest(s))) continue;
+    if (el.matches('input[type="radio"]')) continue;                 // its label is the target
+    if (el.matches('a') && el.closest('p, li .sub, .hint, .small, td')) continue; // links in a sentence are exempt
+    let target = el;
+    if (el.matches('input[type="checkbox"]')) target = el.closest('label') || el;
+    if (el.matches('input:not([type="checkbox"]), select')) {
+      const r = el.getBoundingClientRect();
+      if (r.height < 43.5) small.push(`${el.tagName.toLowerCase()}#${el.id} height ${Math.round(r.height)}`);
+      continue;
+    }
+    const r = target.getBoundingClientRect();
+    const after = getComputedStyle(target, '::after');
+    const hitH = after.position === 'absolute' ? Math.max(r.height, parseFloat(after.height) || 0) : r.height;
+    const hitW = after.position === 'absolute' ? Math.max(r.width, parseFloat(after.width) || 0) : r.width;
+    if (hitW < 43.5 || hitH < 43.5) {
+      const name = (el.getAttribute('aria-label') || el.innerText || el.title || '').trim().replace(/\\s+/g, ' ').slice(0, 28);
+      small.push(`${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}.${[...el.classList].join('.')} "${name}" ${Math.round(hitW)}×${Math.round(hitH)}`);
+    }
+  }
+  const tiny = new Set();
+  const walker = document.createTreeWalker(root === document ? document.body : root, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const el = walker.currentNode.parentElement;
+    if (!walker.currentNode.textContent.trim() || !el || !visible(el) || skip.some((s) => el.closest(s))) continue;
+    const px = parseFloat(getComputedStyle(el).fontSize);
+    if (px < 11.95) tiny.add(`${el.tagName.toLowerCase()}.${[...el.classList].join('.')} ${px}px "${walker.currentNode.textContent.trim().slice(0, 20)}"`);
+  }
+  return { small: [...new Set(small)], tiny: [...tiny] };
+}"""
+
+OVERFLOW = "document.documentElement.scrollWidth > document.documentElement.clientWidth + 1"
+
+
+# ---------- helpers ----------
+
+def free_port():
+    with socket.socket() as s:
+        s.bind(("localhost", 0))
+        return s.getsockname()[1]
+
+
+def serve(root):
+    class Quiet(SimpleHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+    port = free_port()
+    srv = ThreadingHTTPServer(("localhost", port), functools.partial(Quiet, directory=str(root)))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv, f"http://localhost:{port}/"
+
+
+def watch(page):
+    page.on("pageerror", lambda e: errors.append(f"pageerror: {e}"))
+    page.on("console", lambda m: m.type == "error" and errors.append(f"console: {m.text}"))
+
+
+class App:
+    def __init__(self, config_path):
+        self.config_path = Path(config_path).resolve()
+        self.cfg = json.loads(self.config_path.read_text(encoding="utf-8"))
+        self.root = (self.config_path.parent / self.cfg.get("root", "..")).resolve()
+        self.shots = self.root / "tests" / "screenshots"
+        self.shots.mkdir(parents=True, exist_ok=True)
+        self.pages = self.cfg["pages"]          # { name: "#hash" }
+        self.skip = self.cfg.get("skip_targets", [])
+
+    def measure_js(self):
+        return MEASURE.replace("%SKIP%", json.dumps(self.skip))
+
+    def new_page(self, browser, base, device=None, scheme="light", bypass_csp=False, **extra):
+        opts = dict(device or {})
+        opts.update(extra)
+        ctx = browser.new_context(**opts, color_scheme=scheme, bypass_csp=bypass_csp,
+                                  locale=self.cfg.get("locale", "en-GB"), timezone_id=self.cfg.get("timezone", "Europe/Berlin"))
+        for pattern in self.cfg.get("block", []):
+            ctx.route(pattern, lambda r: r.fulfill(status=200, body='{"ok":false,"error":"offline in tests"}'))
+        page = ctx.new_page()
+        if self.cfg.get("fixed_time"):
+            page.clock.set_fixed_time(self.cfg["fixed_time"])
+        watch(page)
+        page.goto(base + self.cfg.get("start", ""))
+        page.wait_for_timeout(400)
+        for step in self.cfg.get("setup", []):
+            self.run_step(page, step)
+        return ctx, page
+
+    def run_step(self, page, step):
+        """A setup or open step: {"js": "..."}, {"click": "selector"}, {"key": "f"}, {"fill": [sel, text]},
+        {"goto": "#hash"}, {"upload": [sel, file in the app]}, {"wait": ms}, {"reload": true}."""
+        if "js" in step:
+            page.evaluate(step["js"])
+        if "click" in step:
+            page.locator(step["click"]).first.click()
+        if "key" in step:
+            page.keyboard.press(step["key"])
+        if "fill" in step:
+            page.locator(step["fill"][0]).fill(step["fill"][1])
+        if "upload" in step:
+            page.set_input_files(step["upload"][0], str(self.root / step["upload"][1]))
+        if "goto" in step:
+            page.evaluate(f"location.hash = {json.dumps(step['goto'])}")
+        if step.get("reload"):
+            page.reload()
+        page.wait_for_timeout(step.get("wait", 250))
+
+    def go(self, page, name):
+        page.evaluate(f"location.hash = {json.dumps(self.pages[name])}")
+        page.wait_for_timeout(300)
+
+
+# ---------- the checks ----------
+
+def static_checks(app):
+    html = (app.root / "index.html").read_text(encoding="utf-8")
+    vp = re.search(r'<meta name="viewport" content="([^"]+)"', html)
+    vp = vp.group(1) if vp else ""
+    check("static", "viewport tag has viewport-fit=cover (safe areas)", "viewport-fit=cover" in vp, vp)
+    check("static", "viewport tag has interactive-widget=resizes-content", "interactive-widget=resizes-content" in vp, vp)
+    csp = re.search(r'http-equiv="Content-Security-Policy" content="([^"]+)"', html)
+    csp = csp.group(1) if csp else ""
+    check("static", "content security policy: default-src 'self', script-src 'self', object-src 'none'",
+          all(p in csp for p in ("default-src 'self'", "script-src 'self'", "object-src 'none'")), csp[:120] or "missing")
+    check("static", "no inline <script> (the policy forbids them)", not re.search(r"<script(?![^>]*\bsrc=)[^>]*>", html))
+    js_files = [p.relative_to(app.root).as_posix() for p in (app.root / "js").rglob("*.js")]
+    confirms = [f for f in js_files if re.search(r"\bconfirm\(", re.sub(r"//.*|/\*[\s\S]*?\*/", "", (app.root / f).read_text(encoding="utf-8")))]
+    check("static", "no browser confirm() boxes", not confirms, ", ".join(confirms))
+    sw = (app.root / "sw.js").read_text(encoding="utf-8")
+    block = re.search(r"APP_FILES\s*=\s*\[([\s\S]*?)\]", sw)
+    listed = {s.lstrip("./") for s in re.findall(r"['\"]([^'\"]+)['\"]", block.group(1))} if block else set()
+    missing = [f for f in js_files if f not in listed]
+    check("static", "sw.js APP_FILES lists every JS file (offline from the first visit)", block and not missing, ", ".join(missing) or ("no APP_FILES" if not block else ""))
+
+
+def phone_checks(app, browser, base, pixel):
+    ctx, page = app.new_page(browser, base, device=pixel, bypass_csp=True)  # bypass only to load axe
+    axe_src = AXE.read_text(encoding="utf-8")
+    skip_rules = app.cfg.get("axe_skip_rules", [])
+
+    def axe(label, scope=None):
+        page.add_script_tag(content=axe_src) if not page.evaluate("!!window.axe") else None
+        found = page.evaluate("""async ([scope, skip]) => {
+          const rules = Object.fromEntries(skip.map((r) => [r, { enabled: false }]));
+          const r = await axe.run(scope ? document.querySelector(scope) : document, { resultTypes: ['violations'], rules });
+          return r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
+            .map((v) => `${v.id} (${v.nodes.length}): ${v.nodes[0].target.join(' ')}`);
+        }""", [scope, skip_rules])
+        check("a11y", f"{label}: axe finds nothing serious", not found, "; ".join(found[:4]))
+
+    for name in app.pages:
+        app.go(page, name)
+        r = page.evaluate(app.measure_js(), None)
+        check("touch", f"{name}: tap targets ≥ 44 px", not r["small"], "; ".join(r["small"][:5]))
+        check("text", f"{name}: no text under 12 px", not r["tiny"], "; ".join(r["tiny"][:5]))
+        axe(name)
+    for d in app.cfg.get("dialogs", []):
+        app.go(page, d["page"])
+        for step in d["open"]:
+            app.run_step(page, step)
+        scope = d.get("scope", "dialog[open]")
+        if not page.locator(scope).count():
+            check("touch", f"dialog {d['name']}: opens", False, f"{scope} not found")
+            continue
+        r = page.evaluate(app.measure_js(), scope)
+        check("touch", f"dialog {d['name']}: tap targets ≥ 44 px", not r["small"], "; ".join(r["small"][:5]))
+        check("text", f"dialog {d['name']}: no text under 12 px", not r["tiny"], "; ".join(r["tiny"][:5]))
+        axe(f"dialog {d['name']}", scope)
+        page.screenshot(path=str(app.shots / f"phone-dialog-{d['name']}.png"))
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(200)
+    ctx.close()
+
+
+def width_checks(app, browser, base, pixel):
+    for scheme in ("light", "dark"):
+        for w in (340, 360, 412):
+            ctx, page = app.new_page(browser, base, device={**pixel, "viewport": {"width": w, "height": 800}}, scheme=scheme)
+            bad = []
+            for name in app.pages:
+                app.go(page, name)
+                if page.evaluate(OVERFLOW):
+                    bad.append(name)
+                if w == 340 or scheme == "dark" and w == 412:
+                    page.screenshot(path=str(app.shots / f"phone-{scheme}-{w}-{name}.png"))
+            check("widths", f"{scheme} {w} px: no sideways scrolling", not bad, ", ".join(bad))
+            ctx.close()
+    # Turned phone / small tablet
+    ctx, page = app.new_page(browser, base, device={**pixel, "viewport": {"width": 915, "height": 412}})
+    bad = [n for n in app.pages if (app.go(page, n), page.evaluate(OVERFLOW))[1]]
+    check("widths", "landscape 915 × 412: no sideways scrolling", not bad, ", ".join(bad))
+    page.screenshot(path=str(app.shots / "phone-landscape.png"))
+    ctx.close()
+    # Phone set to very large text: rem-based sizes double
+    ctx, page = app.new_page(browser, base, device=pixel)
+    page.add_style_tag(content="html { font-size: 200% !important; }")
+    bad = [n for n in app.pages if (app.go(page, n), page.evaluate(OVERFLOW))[1]]
+    check("widths", "text at 200 %: no sideways scrolling", not bad, ", ".join(bad))
+    page.screenshot(path=str(app.shots / "phone-text-200.png"))
+    ctx.close()
+
+
+def typing_checks(app, browser, base, pixel):
+    for t in app.cfg.get("typing", []):
+        ctx, page = app.new_page(browser, base, device=pixel)
+        app.go(page, t["page"])
+        for step in t.get("open", []):
+            app.run_step(page, step)
+        field = page.locator(t["field"]).first
+        field.focus()
+        page.wait_for_timeout(500)
+        state = page.evaluate("""([sel, bars]) => {
+          const f = document.querySelector(sel); const r = f.getBoundingClientRect();
+          const cx = r.left + Math.min(r.width / 2, 40), cy = r.top + r.height / 2;
+          const hit = document.elementFromPoint(cx, cy);
+          const shown = bars.filter((b) => { const el = document.querySelector(b);
+            return el && !el.contains(f) && el.offsetHeight > 0 && getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden'; });
+          return { onScreen: r.top >= 0 && r.bottom <= innerHeight, covered: !(hit === f || f.contains(hit) || (hit && hit.closest('label') === f.closest('label'))), shown };
+        }""", [t["field"], t.get("bars", [])])
+        name = t.get("name", t["field"])
+        check("typing", f"{name}: other bottom bars step aside", not state["shown"], ", ".join(state["shown"]))
+        check("typing", f"{name}: the field is on screen and not covered", state["onScreen"] and not state["covered"], json.dumps(state))
+        page.evaluate("document.activeElement.blur()")
+        page.wait_for_timeout(200)
+        back = [b for b in t.get("bars", []) if t.get("bars_back", True) and page.locator(b).count() and not page.locator(b).first.is_visible()]
+        check("typing", f"{name}: bars come back after typing", not back, ", ".join(back))
+        ctx.close()
+
+
+def safety_checks(app, browser, base, pixel):
+    ctx, page = app.new_page(browser, base, device=pixel)
+    blocked = page.evaluate("fetch('https://example.com/x').then(() => false, () => true)")
+    check("safety", "a request to another site is blocked (CSP)", blocked)
+    sel = app.cfg.get("error_banner", "#error-banner")
+    page.evaluate("() => { Promise.reject(new Error('phone-checks: made-up error')); }")
+    page.wait_for_timeout(300)
+    shown = page.locator(sel).count() and page.locator(sel).first.is_visible()
+    check("safety", "an unexpected error shows the 'your data is safe' banner with Reload", shown
+          and page.locator(sel).first.get_by_role("button", name=re.compile("Reload")).count() == 1)
+    errors[:] = [e for e in errors if "phone-checks: made-up error" not in e and "example.com" not in e
+                 and "Content Security Policy" not in e]
+    # Offline: let the service worker install, then start with the network off
+    off = app.cfg.get("offline", {})
+    page.evaluate("navigator.serviceWorker && navigator.serviceWorker.ready")
+    page.wait_for_timeout(800)
+    page.reload()
+    page.wait_for_timeout(500)
+    ctx.set_offline(True)
+    page.reload()
+    page.wait_for_timeout(800)
+    if off.get("page"):
+        app.go(page, off["page"])
+    text = page.locator("body").inner_text()
+    check("safety", f"opens offline with its data ({off.get('text', '')!r})", off.get("text", "") in text and len(text) > 20)
+    ctx.set_offline(False)
+    errors[:] = [e for e in errors if "ERR_INTERNET_DISCONNECTED" not in e and "Failed to fetch" not in e]
+    ctx.close()
+
+
+def main():
+    if len(sys.argv) < 2:
+        print(__doc__)
+        sys.exit(2)
+    app = App(sys.argv[1])
+    print(f"Phone checks for {app.cfg.get('app', app.root.name)} ({app.root})")
+    srv, base = serve(app.root)
+    try:
+        static_checks(app)
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            pixel = p.devices["Pixel 7"]
+            for part in (phone_checks, width_checks, typing_checks, safety_checks):
+                try:
+                    part(app, browser, base, pixel)
+                except Exception as e:  # one broken part must not hide the others
+                    check(part.__name__.replace("_checks", ""), "runs without crashing", False, str(e).splitlines()[0])
+            browser.close()
+    finally:
+        srv.shutdown()
+    check("safety", "no page errors", not errors, "; ".join(errors[:3]))
+    failed = [r for r in results if not r[2]]
+    summary = {"app": app.cfg.get("app"), "passed": len(results) - len(failed), "total": len(results),
+               "checks": [{"section": s, "name": n, "ok": ok, "detail": d} for s, n, ok, d in results]}
+    (app.shots / "phone-checks.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False), encoding="utf-8")
+    print(f"\n{summary['passed']}/{summary['total']} phone checks passed")
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()
