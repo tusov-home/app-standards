@@ -161,25 +161,25 @@ of `css/style.css`; STYLE.md says why they look that way, the CSS holds the valu
 - **Please check on your phone** (a test cannot): haptics, wake lock, share sheet, install prompt, the real keyboard
   covering fields, safe areas on a phone with a notch.
 
-## Status per app (05/12/2026)
+## Status per app (06/12/2026)
 
 | Rule | Budgeting | Kitchen |
 |---|---|---|
 | Bottom bar, thumb zone, swipe between pages | ✓ | ✓ |
 | `viewport-fit=cover` with safe-area insets | ✓ | **missing** in the viewport tag (insets are 0) |
 | `interactive-widget=resizes-content` | ✓ | ✓ |
-| Targets ≥ 44 px | **to check**: small buttons 36 px, check boxes 26 px, icon buttons 40 px | **to check**: small buttons, sort select 36 px, tag buttons 32 px |
-| Small text ≥ 12 px | **to check**: labels down to 0.7 rem (11 px) | **to check**: one label at 0.68 rem (11 px) |
-| Undo toast instead of questions | ✓ mostly; **2 × `confirm()`** left (Purchases "Put all back", Settings "Forget this phone") | ✓ |
+| Targets ≥ 44 px | ✓ (2026-12-06 a; measured on every page by `tests/mobile.spec.py`) | **to check**: small buttons, sort select 36 px, tag buttons 32 px |
+| Small text ≥ 12 px | ✓ (measured by `tests/mobile.spec.py`) | **to check**: one label at 0.68 rem (11 px) |
+| Undo toast instead of questions | ✓ (no `confirm()` left: Put all back has Undo, Forget this phone uses an in-app dialog) | ✓ |
 | Money and amounts: `inputmode="decimal"`, comma | ✓ | n/a (quantities: check) |
 | Back closes sheet/dialog, pages have addresses | ✓ (hash pages, native dialog) | ✓ (hash routes) |
-| Offline, `no-cache` fetch | ✓ (files saved as fetched, no `APP_FILES` list) | ✓ (`APP_FILES`) |
+| Offline, `no-cache` fetch | ✓ (`APP_FILES`, checked by a unit test) | ✓ (`APP_FILES`) |
 | Update banner | ✓ | **none**: a reload gets the new version, the letter by the title shows it |
 | `storage.persist()`, backup file | ✓ | ✓ |
 | Wake lock | n/a | ✓ |
 | Share target | ✓ | n/a |
 | Reduced motion | ✓ | ✓ |
-| Version MAJOR.MINOR.PATCH | date + letter (move planned, see TODO) | date + letter |
+| Version MAJOR.MINOR.PATCH | compare ready (2026-12-06 a); switch to 1.0.0 with the next release | date + letter |
 
 "To check" means: found in the CSS, not yet confirmed on screen (some may be decorative, or have a larger tap area).
 Fix gaps when the app is next touched, and update this table.
