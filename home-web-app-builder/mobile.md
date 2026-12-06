@@ -159,10 +159,17 @@ The general rules are in SKILL.md §3b; on a phone they take this shape.
 - **Rollback:** a bad release is undone by reverting the commit and releasing it as a *new, higher* version (phones
   only move forward). Write it in the repo's CLAUDE.md. [—]
 - **Fast start:** usable within **1 s** on a mid-range Android phone when installed (test with 4× CPU slowdown).
-  No layout jumps after the first paint (CLS under 0.1). No frameworks, self-hosted fonts in WOFF2 (max 3 weights),
+  A start screen counts: it must be gone within the same second (a greeting may stay longer once a day, as in
+  Kitchen). No layout jumps after the first paint (CLS under 0.1). No frameworks, self-hosted fonts in WOFF2 (max 3 weights),
   pictures in WebP, nothing loaded from other sites. Large or rare screens can load their module on first use. [auto]
-- **Stays fast with years of data:** a test with 2 years of made-up records (thousands of rows) keeps every screen
-  usable within the same limits; long lists draw what is visible or page in steps. [auto]
+- **Stays fast with years of data:** a test with 2 years of made-up records (thousands of rows, the app's
+  `tests/bigdata.js`) keeps every screen usable within the same limits; long lists draw what is visible or page in
+  steps. Lesson from Budgeting: a screen that asks the store for the same kind of record once per row gets slow
+  with years of data; keep records of one type ready (cached until the next change). [auto]
+- **How speed is measured** (shared checks): 4× slower CPU through Chrome DevTools; cold starts from the saved
+  copy (the service worker), median of three; page switches from setting the address until the next frame; taps
+  with the browser's Event Timing (the same numbers Chrome reports as INP; under 16 ms is not recorded and counts as
+  fast). Only the date is shifted for test data; Playwright's fake clock would also fake the timers being measured.
 - **Share in:** where the app reads files (bank statements, recipes), add a share target or file handler to the
   manifest, so Android's share sheet can send the file straight to the app (Budgeting does this). [phone]
 
@@ -259,9 +266,9 @@ live at the top of `css/style.css`; STYLE.md says why they look that way, the CS
 ## Status per app (06/12/2026)
 
 ✓ done · ✗ missing · **to check** = not confirmed · n/a = does not apply. "shared" = measured by the shared phone
-checks (both apps 54/54).
+checks (both apps 74/74, speed included).
 
-| Rule | Budgeting (2026-12-06 g) | Kitchen (2026-12-06 a) |
+| Rule | Budgeting (2026-12-06 h) | Kitchen (2026-12-06 b) |
 |---|---|---|
 | §1 Bottom bar, thumb zone, swipe between pages | ✓ | ✓ |
 | §1 No sideways-scrolling navigation strips | ✓ | ✓ |
@@ -275,7 +282,7 @@ checks (both apps 54/54).
 | §4 Undo toast instead of questions, no `confirm()` | ✓ shared | ✓ shared |
 | §4 Error safety net + local log | ✓ shared | ✓ shared |
 | §4 Form drafts survive the app being closed | ✓ (every form) | ✓ (recipe form) |
-| §4 INP ≤ 200 ms under 4× CPU slowdown | ✗ no test yet | ✗ no test yet |
+| §4 Taps ≤ 200 ms under 4× CPU slowdown (INP) | ✓ shared (7 taps; worst 72 ms with 2 years of data) | ✓ shared (6 taps; worst 88 ms) |
 | §5 Back closes sheet/dialog, pages have addresses | ✓ (hash pages, native dialog) | ✓ (hash routes) |
 | §6 Next-step bar with pure `nextStep()` | ✓ | n/a for now (no fixed routine; revisit for the cooking plan) |
 | §6 One channel per message | **to check** ("not locked yet" appears as notice and bar) | **to check** |
@@ -284,7 +291,7 @@ checks (both apps 54/54).
 | §7 Update banner | ✓ | ✓ (`js/update.js`) |
 | §7 What's new after an update | ✗ | ✗ |
 | §7 Backup restore test from previous version | **to check** | **to check** |
-| §7 Fast start ≤ 1 s, CLS < 0.1, 2 years of data | ✗ no test yet | ✗ no test yet |
+| §7 Fast start ≤ 1 s, CLS < 0.1, 2 years of data | ✓ shared (start 0,3 s; pages ≤ 65 ms) | ✓ shared (start 0,1 s, greeting once a day; pages ≤ 77 ms) |
 | §7 `storage.persist()`, backup file | ✓ | ✓ |
 | §8 Reminder outside the app | ✗ | n/a? |
 | §9 axe check, no serious findings | ✓ shared (pages + 4 dialogs) | ✓ shared (pages + 2 dialogs) |
@@ -298,6 +305,7 @@ checks (both apps 54/54).
 | §12 Content security policy | ✓ shared | ✓ shared |
 | §14 Runs the shared checks | ✓ | ✓ |
 | §14 Saved reference screenshots | ✗ | ✗ |
+| §14 Speed part of the shared checks | ✓ | ✓ |
 | Version MAJOR.MINOR.PATCH | compare ready; switch with the next release | compare ready (`js/lib/versions.js`); date + letter |
 
 Fix gaps when the app is next touched, and update this table.

@@ -6,6 +6,7 @@ data, which field to type in, which bars sit at the bottom) and runs this file f
 
     git clone https://github.com/tusov-home/app-standards ../app-standards   # once, next to the app
     python3 ../app-standards/tests/phone_checks.py tests/phone.config.json
+    python3 ../app-standards/tests/phone_checks.py tests/phone.config.json --only speed   # one part
 
 What it checks (rule numbers from mobile.md):
   static   viewport tag (§1), content security policy (§12), no confirm() (§4), APP_FILES complete (§7)
@@ -15,6 +16,9 @@ What it checks (rule numbers from mobile.md):
   typing   focusing a text field: other bottom bars step aside, the field is on screen and not covered (§1)
   safety   a request to another site is blocked (§12), an unexpected error shows the banner (§4),
            the app opens offline with its data (§7), no page errors
+  speed    on a phone slowed down 4×: start until usable ≤ 1 s and no layout jumps (CLS < 0.1), every page
+           shows within 200 ms, every listed tap answers within 200 ms (INP); again with 2 years of
+           made-up data (the app's tests/bigdata.js)
 Screenshots go to <app>/tests/screenshots/phone-*.png; a JSON summary to tests/screenshots/phone-checks.json.
 Exit code 0 only when every check passes.
 """
@@ -151,9 +155,11 @@ class App:
 
     def run_step(self, page, step):
         """A setup or open step: {"js": "..."}, {"click": "selector"}, {"key": "f"}, {"fill": [sel, text]},
-        {"goto": "#hash"}, {"upload": [sel, file in the app]}, {"wait": ms}, {"reload": true}."""
+        {"goto": "#hash"}, {"upload": [sel, file in the app]}, {"js_file": "tests/x.js"}, {"wait": ms}, {"reload": true}."""
         if "js" in step:
             page.evaluate(step["js"])
+        if "js_file" in step:  # a file in the app holding one (async) arrow function, e.g. tests/bigdata.js
+            page.evaluate((self.root / step["js_file"]).read_text(encoding="utf-8"))
         if "click" in step:
             page.locator(step["click"]).first.click()
         if "key" in step:
@@ -320,6 +326,147 @@ def safety_checks(app, browser, base, pixel):
     ctx.close()
 
 
+# ---------- speed (mobile.md §4 response time, §7 fast start and years of data) ----------
+
+PERF_INIT = """(() => {
+  const READY = %READY%, GONE = %GONE%;
+  const perf = window.__perf = { cls: 0, events: [], readyAt: 0, goneAt: 0 };
+  try {
+    new PerformanceObserver((list) => { for (const e of list.getEntries()) if (!e.hadRecentInput) perf.cls += e.value; })
+      .observe({ type: 'layout-shift', buffered: true });
+    new PerformanceObserver((list) => { for (const e of list.getEntries()) perf.events.push({ name: e.name, d: e.duration }); })
+      .observe({ type: 'event', buffered: true, durationThreshold: 16 });
+  } catch (e) { /* older browser: no numbers */ }
+  const seen = (sel) => { const el = document.querySelector(sel); return el && el.getClientRects().length > 0; };
+  (function poll() {
+    if (!perf.readyAt && READY && seen(READY)) perf.readyAt = performance.now();
+    if (!perf.goneAt && GONE && document.readyState !== 'loading' && !document.querySelector(GONE)) perf.goneAt = performance.now();
+    if (!perf.readyAt || (GONE && !perf.goneAt)) requestAnimationFrame(poll);
+  })();
+})();"""
+
+DATE_SHIFT = """(() => {
+  const Real = Date, shift = Real.parse(%AT%) - Real.now();
+  class Shifted extends Real {
+    constructor(...args) { super(...(args.length ? args : [Real.now() + shift])); }
+    static now() { return Real.now() + shift; }
+  }
+  window.Date = Shifted;
+})();"""
+
+SWITCH = """async (hash) => {
+  const t0 = performance.now();
+  await new Promise((done) => {
+    addEventListener('hashchange', () => requestAnimationFrame(() => setTimeout(done, 0)), { once: true });
+    location.hash = hash;
+  });
+  return performance.now() - t0;
+}"""
+
+TAP_EVENTS = ("pointerdown", "pointerup", "click", "keydown", "keyup", "keypress", "input", "change", "touchstart", "touchend", "mousedown", "mouseup")
+
+
+def median(values):
+    v = sorted(values)
+    return v[len(v) // 2]
+
+
+def speed_checks(app, browser, base, pixel):
+    sp = app.cfg.get("speed")
+    if not sp:
+        check("speed", "configured (speed: ready, interactions, big_data)", False, "no 'speed' section in the config")
+        return
+    start_budget = sp.get("start_budget_ms", 1000)
+    switch_budget = sp.get("switch_budget_ms", 200)
+    tap_budget = sp.get("tap_budget_ms", 200)
+    rate = sp.get("cpu_slowdown", 4)
+    # bypass_csp: the test's own waiting helpers need it; it doesn't change how fast the app is.
+    ctx = browser.new_context(**pixel, bypass_csp=True, locale=app.cfg.get("locale", "en-GB"), timezone_id=app.cfg.get("timezone", "Europe/Berlin"))
+    for pattern in app.cfg.get("block", []):
+        ctx.route(pattern, lambda r: r.fulfill(status=200, body='{"ok":false,"error":"offline in tests"}'))
+    ctx.add_init_script(PERF_INIT.replace("%READY%", json.dumps(sp["ready"])).replace("%GONE%", json.dumps(app.cfg.get("wait_gone"))))
+    if app.cfg.get("fixed_time"):
+        # Only the date moves (Playwright's clock would also replace performance.now and spoil the timings).
+        ctx.add_init_script(DATE_SHIFT.replace("%AT%", json.dumps(app.cfg["fixed_time"])))
+    page = ctx.new_page()
+    watch(page)
+    page.goto(base + app.cfg.get("start", ""))
+    page.wait_for_timeout(400)
+    for step in app.cfg.get("setup", []):
+        app.run_step(page, step)
+    # Installed app: the service worker has saved every file.
+    page.evaluate("navigator.serviceWorker && navigator.serviceWorker.ready")
+    page.wait_for_timeout(800)
+    cdp = ctx.new_cdp_session(page)
+
+    def measure(label):
+        cdp.send("Emulation.setCPUThrottlingRate", {"rate": rate})
+        # Start: three cold starts from the home screen, the middle one counts.
+        starts, gones, shifts = [], [], []
+        for i in range(3):
+            # A real cold start each time: a new query string forces a full page load (a changed #hash alone
+            # can stay in the same page and keep the old numbers).
+            page.goto(f"{base}?start={i}{sp.get('start_hash', '')}")
+            page.wait_for_function("window.__perf && window.__perf.readyAt > 0", timeout=20000)
+            if app.cfg.get("wait_gone"):
+                page.wait_for_function("window.__perf.goneAt > 0", timeout=20000)
+            page.wait_for_timeout(1200)  # late layout jumps count too
+            m = page.evaluate("({ ready: __perf.readyAt, gone: __perf.goneAt, cls: __perf.cls })")
+            starts.append(m["ready"]); gones.append(m["gone"]); shifts.append(m["cls"])
+        ready = median(starts)
+        check("speed", f"{label}: start until usable ≤ {start_budget} ms at {rate}× slower CPU ({round(ready)} ms)", ready <= start_budget)
+        if app.cfg.get("wait_gone"):
+            gone = median(gones)
+            check("speed", f"{label}: start screen gone ≤ {start_budget} ms ({round(gone)} ms)", gone <= start_budget,
+                  "the start screen keeps the app from being usable")
+        cls = max(shifts)
+        check("speed", f"{label}: layout doesn't jump while starting (CLS {cls:.3f} < 0.1)", cls < 0.1)
+        # Page switches
+        slow = []
+        names = list(app.pages)
+        home = app.pages[names[0]]
+        for name in names:
+            times = []
+            for _ in range(3):
+                if page.evaluate("location.hash") == app.pages[name]:
+                    page.evaluate(SWITCH, home if app.pages[name] != home else app.pages[names[1]])
+                times.append(page.evaluate(SWITCH, app.pages[name]))
+            t = median(times)
+            if t > switch_budget:
+                slow.append(f"{name} {round(t)} ms")
+            print(f"         {label}: switch to {name}: {round(t)} ms")
+        check("speed", f"{label}: every page shows within {switch_budget} ms", not slow, ", ".join(slow))
+        # Taps (Event Timing = what Chrome reports as INP)
+        for it in sp.get("interactions", []):
+            app.go(page, it["page"])
+            for step in it.get("before", []):
+                app.run_step(page, step)
+            page.evaluate("__perf.events = []")
+            for step in it["steps"]:
+                app.run_step(page, step)
+            page.wait_for_timeout(400)
+            evs = [e for e in page.evaluate("__perf.events") if e["name"] in TAP_EVENTS]
+            worst = max((e["d"] for e in evs), default=None)
+            if worst is None:
+                # The browser only records events of 16 ms or more: nothing recorded = faster than that.
+                check("speed", f"{label}: tap '{it['name']}' answers within {tap_budget} ms (under 16 ms)", True)
+            else:
+                check("speed", f"{label}: tap '{it['name']}' answers within {tap_budget} ms ({round(worst)} ms)", worst <= tap_budget)
+            for step in it.get("after", []):
+                app.run_step(page, step)
+        cdp.send("Emulation.setCPUThrottlingRate", {"rate": 1})
+
+    measure("normal data")
+    if sp.get("big_data"):
+        for step in sp["big_data"]:
+            app.run_step(page, step)
+        page.wait_for_timeout(500)
+        size = page.evaluate("Object.keys(localStorage).reduce((a, k) => a + (localStorage.getItem(k) || '').length, 0)")
+        print(f"         2 years of made-up data: {size // 1024} KB in storage")
+        measure("2 years of data")
+    ctx.close()
+
+
 def main():
     if len(sys.argv) < 2:
         print(__doc__)
@@ -332,7 +479,13 @@ def main():
         with sync_playwright() as p:
             browser = p.chromium.launch()
             pixel = p.devices["Pixel 7"]
-            for part in (phone_checks, width_checks, typing_checks, safety_checks):
+            parts = (phone_checks, width_checks, typing_checks, safety_checks, speed_checks)
+            only = sys.argv[sys.argv.index("--only") + 1].split(",") if "--only" in sys.argv else None
+            if only:  # e.g. --only speed  (while working on one part; the full run is the real check)
+                parts = [p for p in parts if p.__name__.replace("_checks", "") in only]
+                if "static" not in only:
+                    results.clear()
+            for part in parts:
                 try:
                     part(app, browser, base, pixel)
                 except Exception as e:  # one broken part must not hide the others
