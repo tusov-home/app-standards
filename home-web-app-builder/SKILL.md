@@ -20,6 +20,18 @@ then send the same change as a skill card).
 - Propose a lean first version (the smallest thing that is actually useful) and a list of "later" ideas, instead of building everything at once.
 - Settle early: who uses it (one person or shared), where the data lives, what is sensitive.
 
+## 1b. Who does the work: Opus plans and reviews, Sonnet builds (chosen Dec 2026)
+Opus plans and reviews; a Sonnet sub-agent implements when that is worth it. Decide per task:
+- **Opus does it directly:** changes in one or two files; debugging where finding the cause is the real work;
+  engineering calculation logic that must be exactly right (solver, code checks, rebar rules).
+- **Hand to Sonnet:** a new feature or module across several files once the plan is clear; volume work (many tests,
+  repetitive UI parts, repo-wide refactors, docs); long routine tasks that would fill the chat.
+- **The brief carries everything:** the sub-agent starts from zero and sees no chat, so give it the goal, files,
+  steps, rules to follow (this skill, `docs/STANDARD.md`, the app's CLAUDE.md) and the checks that prove it works.
+- **Review before delivery:** read the diff, run the tests again, fix or send back. Opus owns the result.
+- Say it in one line when handing over ("Handing the build to Sonnet"). Tõnis can override either way.
+- In Claude Code the same split works with `/model sonnet` plus `/advisor opus`, or `opusplan` with plan mode.
+
 ## 2. His devices
 - **Phone: Android** (Chrome). **Laptop: Windows** (Chrome or Edge). For longer development and editing sessions he works on the laptop and uses keyboard shortcuts a lot.
 - Design and test for both: Android phone first for everyday use, Windows laptop with keyboard for heavier work. Other users (choir members, family) may have iPhones, so keep the iPhone notes below in mind.
