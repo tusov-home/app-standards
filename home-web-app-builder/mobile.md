@@ -19,6 +19,9 @@ already do; the gaps found are in the status table at the end.
   At most 5 items in a bottom navigation bar.
 - **Swipe between pages** in the bar's order, and the same pages are reachable by tap. A swipe is a shortcut, never
   the only way.
+- **No sideways-scrolling strips for navigation** (section tabs, filters): wrap them onto a second row so every
+  choice is visible. A swipe that starts inside something that scrolls sideways by itself (a wide table) scrolls
+  that, never the page (Budgeting `inSidewaysScroller` in `js/ui/swipe.js`; lesson from My money, 2026-12-06).
 - **One content width** for pages, sheets and bars, so edges line up (Kitchen `--content-w` and `--gutter`).
   On a laptop the app stays a centred column; it does not stretch to 1366 px.
 - **Safe areas.** The viewport tag has `viewport-fit=cover`, and bars use `env(safe-area-inset-bottom)` (and `-top`
