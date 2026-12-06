@@ -55,9 +55,13 @@ MEASURE = """(scope) => {
     if (!visible(el) || skip.some((s) => el.closest(s))) continue;
     if (el.matches('input[type="radio"]')) continue;                 // its label is the target
     if (el.matches('a') && el.closest('p, li .sub, .hint, .small, td')) continue; // links in a sentence are exempt
+    // Inline controls inside a longer sentence ("Roast for [20 minutes]") are exempt (WCAG 2.5.8 inline exception).
+    if (/^inline(-block)?$/.test(getComputedStyle(el).display) && el.closest('p, li')
+        && el.parentElement.textContent.trim().length > el.textContent.trim().length + 10) continue;
     let target = el;
-    if (el.matches('input[type="checkbox"]')) target = el.closest('label') || el;
-    if (el.matches('input:not([type="checkbox"]), select')) {
+    // A check box or file input is tapped through its label.
+    if (el.matches('input[type="checkbox"], input[type="file"]')) target = el.closest('label') || el;
+    if (el.matches('input:not([type="checkbox"]):not([type="file"]), select')) {
       const r = el.getBoundingClientRect();
       if (r.height < 43.5) small.push(`${el.tagName.toLowerCase()}#${el.id} height ${Math.round(r.height)}`);
       continue;
@@ -76,6 +80,9 @@ MEASURE = """(scope) => {
   while (walker.nextNode()) {
     const el = walker.currentNode.parentElement;
     if (!walker.currentNode.textContent.trim() || !el || !visible(el) || skip.some((s) => el.closest(s))) continue;
+    // Text only for screen readers (1 px box, clipped) is not read by eye.
+    const box = el.getBoundingClientRect(); const cs = getComputedStyle(el);
+    if ((box.width <= 1 && box.height <= 1) || cs.clipPath === 'inset(50%)' || cs.clip === 'rect(0px, 0px, 0px, 0px)') continue;
     const px = parseFloat(getComputedStyle(el).fontSize);
     if (px < 11.95) tiny.add(`${el.tagName.toLowerCase()}.${[...el.classList].join('.')} ${px}px "${walker.currentNode.textContent.trim().slice(0, 20)}"`);
   }
@@ -134,8 +141,12 @@ class App:
         watch(page)
         page.goto(base + self.cfg.get("start", ""))
         page.wait_for_timeout(400)
+        if self.cfg.get("wait_gone"):  # e.g. a start screen that stays a moment
+            page.locator(self.cfg["wait_gone"]).wait_for(state="detached", timeout=10000)
         for step in self.cfg.get("setup", []):
             self.run_step(page, step)
+        if self.cfg.get("wait_gone"):  # again: a reload in the setup brings it back
+            page.locator(self.cfg["wait_gone"]).wait_for(state="detached", timeout=10000)
         return ctx, page
 
     def run_step(self, page, step):

@@ -25,7 +25,7 @@ listed at the top of `phone_checks.py`. Config keys: `pages` (name → hash), `s
 `click`, `key`, `fill`, `upload`, `goto`, `reload`, `wait`), `fixed_time`, `block` (URL patterns answered
 offline, e.g. the sync service), `dialogs` (name, page, open steps, optional `scope`), `typing` (page, field,
 bars), `skip_targets`, `axe_skip_rules` (only with a reason in a comment next to it in the app's CLAUDE.md),
-`error_banner`, `offline` (page and a text that must show).
+`error_banner`, `offline` (page and a text that must show), `wait_gone` (a start screen to wait for).
 
 ## Three layers
 

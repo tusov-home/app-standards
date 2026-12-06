@@ -12,8 +12,8 @@ app and live in its `docs/STYLE.md` (section 13).
 **[look]** screenshots looked at, **[phone]** only a real phone can tell. "Please check on your phone" lists the
 [phone] ones after a change. Measured targets are WCAG 2.2 AA and Chrome's Core Web Vitals.
 
-Written 05/12/2026 after reading Budgeting and Kitchen; reviewed critically 06/12/2026 (Budgeting 2026-12-06 f,
-Kitchen 679b061). Gaps per app are in the status table at the end.
+Written 05/12/2026 after reading Budgeting and Kitchen; reviewed critically 06/12/2026. Both apps run the shared
+phone checks (§14). Gaps per app are in the status table at the end.
 
 ## 1. Reach and layout
 
@@ -34,7 +34,8 @@ Kitchen 679b061). Gaps per app are in the status table at the end.
 - **Typing gets the room.** Keep `interactive-widget=resizes-content`, so the page ends where the keyboard starts.
   While a text field has focus on a touch screen, **fixed bottom bars step aside** (tabs, docks, next-step bar):
   with two bars on top of the keyboard there is no room left for the field (Budgeting `js/ui/keyboard.js`,
-  `body.typing`). [auto]
+  `body.typing`). A bar that **holds** the field (Kitchen's search and add docks) stays and rides on the keyboard;
+  only the others step aside. [auto]
 - **Focus is never hidden** (WCAG 2.4.11): a focused field or button is never covered by a fixed bar, a toast or the
   keyboard; scroll it into view when it would be. [auto]
 - `theme-color` for light and dark, matching the page background, so Android's status bar blends in. [auto]
@@ -238,11 +239,13 @@ live at the top of `css/style.css`; STYLE.md says why they look that way, the CS
 ## 14. Tests (in every phone app)
 
 - **Shared checks, one copy:** the checks that are the same in every app (tap sizes, 12 px text, sideways scrolling
-  at 340/360/412 px light and dark, landscape, 200 % text, focus not hidden, no `confirm()`, offline start,
-  `APP_FILES` complete, CSP blocks other sites, error banner, axe) live in **`tusov-home/app-standards/tests/`** and
-  every app runs them against its own pages with a small config (page list, how to load example data). Apps copy
-  nothing; the status table below can then be filled from test results. *(Planned: until it exists, Budgeting's
-  `tests/mobile.spec.py` is the reference.)*
+  at 340/360/412 px light and dark, landscape, 200 % text, typing and focus not hidden, no `confirm()`, offline
+  start, `APP_FILES` complete, CSP blocks other sites, error banner, axe) live in
+  **`tusov-home/app-standards/tests/phone_checks.py`**. Each app keeps only `tests/phone.config.json` (pages, made-up
+  example data, dialogs, typing field, bottom bars) and runs, with app-standards cloned next to it:
+  `python3 ../app-standards/tests/phone_checks.py tests/phone.config.json`. A new page or dialog goes into the
+  config the same day. Exemptions the checker knows: screen-reader-only text, links and inline buttons inside a
+  sentence (WCAG 2.5.8), a check box or file input measured by its label, a small control with a 44 px `::after`.
 - Playwright with the **Pixel 7** profile (touch, Android user agent) and a **1366 × 768 laptop** driven by keyboard.
 - Back: open a sheet, press Back (`page.go_back()`), the sheet closes and the page stays.
 - Update: a new version arrives on reload despite caching.
@@ -255,45 +258,46 @@ live at the top of `css/style.css`; STYLE.md says why they look that way, the CS
 
 ## Status per app (06/12/2026)
 
-✓ done · ✗ missing · **to check** = not confirmed · n/a = does not apply
+✓ done · ✗ missing · **to check** = not confirmed · n/a = does not apply. "shared" = measured by the shared phone
+checks (both apps 54/54).
 
-| Rule | Budgeting (2026-12-06 f) | Kitchen (679b061) |
+| Rule | Budgeting (2026-12-06 g) | Kitchen (2026-12-06 a) |
 |---|---|---|
 | §1 Bottom bar, thumb zone, swipe between pages | ✓ | ✓ |
-| §1 No sideways-scrolling navigation strips | ✓ | **to check** |
-| §1 `viewport-fit=cover` with safe-area insets | ✓ | ✗ missing in the viewport tag (insets are 0) |
-| §1 `interactive-widget=resizes-content` | ✓ | ✓ |
-| §1 Bars step aside while typing; focus never hidden | ✓ (`js/ui/keyboard.js`) | ✗ (fixed `.page-dock` stays over the keyboard) |
-| §1 Landscape / big screens | **to check** | **to check** |
-| §2 Targets ≥ 44 px | ✓ (measured by `tests/mobile.spec.py`) | **to check**: small buttons, sort select 36 px, tag buttons 32 px |
+| §1 No sideways-scrolling navigation strips | ✓ | ✓ |
+| §1 `viewport-fit=cover` with safe-area insets | ✓ shared | ✓ shared |
+| §1 `interactive-widget=resizes-content` | ✓ shared | ✓ shared |
+| §1 Bars step aside while typing; focus never hidden | ✓ shared | ✓ shared (search/add docks hold the field and stay) |
+| §1 Landscape / big screens | ✓ shared (no sideways scroll) | ✓ shared (no sideways scroll) |
+| §2 Targets ≥ 44 px | ✓ shared | ✓ shared |
 | §3 Money and amounts: `inputmode="decimal"`, comma | ✓ | n/a (quantities: check) |
 | §3 Errors inline in forms | ✓ (form error line) | **to check** |
-| §4 Undo toast instead of questions, no `confirm()` | ✓ | ✓ |
-| §4 Error safety net + local log | ✓ (`js/errors.js`) | ✗ |
-| §4 Form drafts survive the app being closed | ✓ | ✗ |
-| §4 INP ≤ 200 ms under 4× CPU slowdown | **to check** (no test yet) | **to check** |
+| §4 Undo toast instead of questions, no `confirm()` | ✓ shared | ✓ shared |
+| §4 Error safety net + local log | ✓ shared | ✓ shared |
+| §4 Form drafts survive the app being closed | ✓ (every form) | ✓ (recipe form) |
+| §4 INP ≤ 200 ms under 4× CPU slowdown | ✗ no test yet | ✗ no test yet |
 | §5 Back closes sheet/dialog, pages have addresses | ✓ (hash pages, native dialog) | ✓ (hash routes) |
-| §6 Next-step bar with pure `nextStep()` | ✓ | ✗ (decide if Kitchen has a routine that needs it) |
+| §6 Next-step bar with pure `nextStep()` | ✓ | n/a for now (no fixed routine; revisit for the cooking plan) |
 | §6 One channel per message | **to check** ("not locked yet" appears as notice and bar) | **to check** |
 | §6 Tappable notices look tappable | ✓ | **to check** |
-| §7 Offline, `no-cache` fetch, `APP_FILES` | ✓ (with unit test) | ✓ (`APP_FILES`) |
-| §7 Update banner | ✓ | ✗ none: a reload gets the new version, the letter by the title shows it |
+| §7 Offline, `no-cache` fetch, `APP_FILES` | ✓ shared | ✓ shared |
+| §7 Update banner | ✓ | ✓ (`js/update.js`) |
 | §7 What's new after an update | ✗ | ✗ |
 | §7 Backup restore test from previous version | **to check** | **to check** |
 | §7 Fast start ≤ 1 s, CLS < 0.1, 2 years of data | ✗ no test yet | ✗ no test yet |
 | §7 `storage.persist()`, backup file | ✓ | ✓ |
 | §8 Reminder outside the app | ✗ | n/a? |
-| §9 axe check, no serious findings | ✗ | ✗ |
+| §9 axe check, no serious findings | ✓ shared (pages + 4 dialogs) | ✓ shared (pages + 2 dialogs) |
 | §9 TalkBack pass | ✗ | ✗ |
-| §9 200 % text size test | ✗ | ✗ |
+| §9 200 % text size | ✓ shared (no sideways scroll; cut-off text: look) | ✓ shared (same) |
 | §10 "Both changed it" shown where it matters | ✗ (newer wins silently) | ✗ |
 | §10 Oldest-format fixture test | **to check** | **to check** |
-| §11 Small text ≥ 12 px | ✓ (measured) | **to check**: one label at 0.68 rem (11 px) |
+| §11 Small text ≥ 12 px, contrast | ✓ shared | ✓ shared |
 | §11 Glossary in STYLE.md | ✗ | ✗ |
 | §11 Hide amounts | ✗ | n/a |
-| §12 Content security policy | ✓ | ✗ |
-| §14 Shared checks in app-standards | ✗ planned | ✗ planned |
+| §12 Content security policy | ✓ shared | ✓ shared |
+| §14 Runs the shared checks | ✓ | ✓ |
 | §14 Saved reference screenshots | ✗ | ✗ |
-| Version MAJOR.MINOR.PATCH | compare ready; switch with the next release | date + letter |
+| Version MAJOR.MINOR.PATCH | compare ready; switch with the next release | compare ready (`js/lib/versions.js`); date + letter |
 
 Fix gaps when the app is next touched, and update this table.
