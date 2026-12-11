@@ -61,6 +61,14 @@ A good app points to the next logical action; the user should never wonder "what
 9. **Prevent before warning:** limits, pick lists, snapping; ask "are you sure?" only where undo cannot help.
 Before building a screen, list its states (empty, editing, done, error, unsaved, read-only) with the primary action, hint and empty text for each; keep the list in the README under *States and next actions*.
 
+## 3c. Symbols and clickable sketches (every app, learned 11/12/2026)
+- **Greek letters and maths symbols never sit inside `text-transform: uppercase`**: it turns η into H, α into Α, σ into Σ.
+  Wrap them in a span with `text-transform: none` (and a test that the heading text still contains them).
+- **Clickable SVG sketches:** only transparent hit areas take clicks (`svg * { pointer-events: none }`, `.hit { pointer-events: all }`),
+  otherwise a drawn line or label on top swallows the click. Each clickable part is `role="button" tabindex="0"` with a
+  `<title>` saying what a click does; Enter and Space choose; hover (dashed outline) must look different from the chosen
+  state (tint). Use one listener per sketch (event delegation), since the sketch is redrawn on every change.
+
 ## 4. Architecture: modular, no build step
 Two flavours: **(A) hosted apps** (GitHub Pages, phone use) follow this section; **(B) offline work tools** (opened from disk on the work PC) follow section 4b.
 
