@@ -1,0 +1,219 @@
+---
+name: "how-i-build"
+description: "Use whenever building or changing an app or tool with Tõnis: phone apps (household, choir), offline engineering work tools, Tekla macros. His values and workflow, and which platform standard to read."
+---
+
+# How I build (Tõnis)
+
+Tõnis builds small but serious apps for himself, his household and his choir (Part Coach was the first: ~13,000
+lines in one file), offline engineering tools for his job, and Tekla macros. He wants each new app **modular from day
+one** and wants to **improve his own developer skills** while we build. This file is the root of his rules.
+
+## The rule tree
+
+```
+L1  how-i-build (this file)              values and workflow for everything
+ ├─ L2  phone apps                        app-standards/mobile.md (skill: phone-apps)
+ ├─ L2  desktop work tools                engineeringtools/docs/STANDARD.md
+ └─ L2  Tekla macros                      tekla-macros/.claude/skills/ (skills: tekla-modelling-macros, tekla-drawing-macros)
+       └─ L3  one app or tool             its CLAUDE.md, docs/STYLE.md, docs/STATUS.md, TODO.md
+```
+
+| Working on | Read after this file |
+|---|---|
+| A phone app (Budgeting, Kitchen, new household or choir apps) | `mobile.md` in `tusov-home/app-standards` |
+| An offline work tool (STM, Gantt, Snip & sketch, Rebar, Year planner, new ones) | `docs/STANDARD.md` in `tusov-home/engineeringtools` |
+| A Tekla macro | the skills in `tusov-home/tekla-macros/.claude/skills/` (macro windows borrow the look from STANDARD.md) |
+| Any app | then its own `CLAUDE.md` and, for looks, its `docs/STYLE.md` |
+
+**How the tree stays clean:**
+1. **Each rule lives at exactly one level:** the highest level where it is true. A new lesson: true for every app →
+   here; for one platform → that L2 file; for one app → that app's repo.
+2. **Lower levels only add or narrow, never repeat.** An app's CLAUDE.md says "follow L1 and L2, plus these rules".
+3. **Each level points up, never copies.** Only this file has a copy in the claude.ai account. L2 files live only in
+   their repo; the account holds short pointer skills to them. Per-app facts (status of the standard, versions) stay
+   in the app's repo.
+
+**Changing a rule:** L1: edit `how-i-build/SKILL.md` in `tusov-home/app-standards`, commit, then send the same change
+as a skill card (the account copy is what chats load). L2 and L3: edit the file in its repo and commit; nothing to
+send. Behaviour and structure are shared; looks are free.
+
+## 1. Before building: ask, keep it simple
+- For anything bigger than a small, clear change, ask 1–4 short clarifying questions first (use the question tool,
+  recommended option first). He does not want things overcomplicated. If he leaves a question open, take the
+  recommended option and say so.
+- Small, unambiguous changes: just build them.
+- Propose a lean first version (the smallest thing that is actually useful) and a list of "later" ideas, instead of
+  building everything at once.
+- Settle early: who uses it (one person or shared), where the data lives, what is sensitive.
+
+## 1b. Who does the work: Opus plans and reviews, Sonnet builds (chosen Dec 2026)
+Opus plans and reviews; a Sonnet sub-agent implements when that is worth it. Decide per task:
+- **Opus does it directly:** changes in one or two files; debugging where finding the cause is the real work;
+  engineering calculation logic that must be exactly right (solver, code checks, rebar rules); anything that can
+  damage a Tekla model.
+- **Hand to Sonnet:** a new feature or module across several files once the plan is clear; volume work (many tests,
+  repetitive UI parts, repo-wide refactors, docs); long routine tasks that would fill the chat.
+- **The brief carries everything:** the sub-agent starts from zero and sees no chat, so give it the goal, files,
+  steps, rules to follow (this skill, the L2 file, the app's CLAUDE.md) and the checks that prove it works.
+- **Review before delivery:** read the diff, run the tests again, fix or send back. Opus owns the result.
+- Say it in one line when handing over ("Handing the build to Sonnet"). Tõnis can override either way.
+- In Claude Code the same split works with `/model sonnet` plus `/advisor opus`, or `opusplan` with plan mode.
+
+## 2. His devices
+- **Phone: Android** (Chrome). **Laptop: Windows** (Chrome or Edge). For longer development and editing sessions he
+  works on the laptop and uses keyboard shortcuts a lot. **Work PC:** company Windows laptop, no install rights,
+  unsigned .exe tools blocked; project data never leaves it.
+- Design and test for both: Android phone first for everyday use, Windows laptop with keyboard for heavier work.
+  Other users (choir members, family) may have iPhones; `mobile.md` has the iPhone notes.
+- When giving him instructions for his own computer, assume Windows (File Explorer, PowerShell, `Ctrl` keys,
+  Windows paths).
+
+## 3. Keyboard shortcuts in every app
+Every app gets keyboard shortcuts for its frequent actions, wherever it makes sense.
+- **Conventions he already knows:** `Ctrl+Z` / `Ctrl+Y` (or `Ctrl+Shift+Z`) undo/redo, `Ctrl+S` save/export where
+  meaningful, `Enter` confirm, `Esc` close a dialog or cancel, `Delete` remove the selected item, arrow keys to move
+  or step, `Space` play/pause in media apps, `/` or `Ctrl+K` to search, `N` for new item, `?` to show the shortcut list.
+- Use `Ctrl` on Windows and also accept `Cmd` (`metaKey`) so a Mac would work too.
+- **Never fire shortcuts while the user is typing** in an input, textarea, select or contenteditable (except `Esc`,
+  and `Enter` to submit forms).
+- Don't take over browser-reserved combinations (`Ctrl+W`, `Ctrl+T`, `Ctrl+N`, `Ctrl+Tab`, `Ctrl+L`, `F5`).
+- Make them discoverable: show the shortcut in button tooltips (`title="Undo (Ctrl+Z)"`) and provide a `?` overlay
+  listing all shortcuts. Keep the full list in the README.
+- Put all shortcut handling in one module (`ui/shortcuts.js`) with a single table of key → action, so it is easy to
+  read and extend.
+- Everything reachable by keyboard: visible focus outlines, sensible tab order, dialogs that trap focus and close with `Esc`.
+- Test shortcuts in Playwright with `page.keyboard`.
+
+## 3b. Guiding the user (every app)
+A good app points to the next logical action; the user should never wonder "what now?" or "why can't I?" (Norman:
+signifiers, feedback, constraints; Nielsen's heuristics).
+1. **Highlight, don't jump.** Point to the next step without moving or opening anything by itself; the user decides.
+   An automatic step is fine only when the user chose it (kept as a setting).
+2. **One primary action per state.** At most one button carries the primary style, and it is the likely next step
+   (e.g. Generate → Assess; Save while there are unsaved changes). A small pure `nextAction(state)` in `lib/` decides
+   it and is unit tested.
+3. **Status hint with its key** when there is a clear next step: "3 failing · Shift+F to step through". Muted, no pop-up.
+4. **Empty states say what to do:** one line and one button, never a blank area ("Paste a snip (Ctrl+V)", "Add your
+   first song (N)").
+5. **Disabled means explained:** the tooltip says why and what unlocks it, or keep it enabled and answer with a toast
+   naming the missing step.
+6. **Every refusal or error names the way out** in one sentence; never only "Error" or "Invalid".
+7. **Show where you are** in multi-step work (a quiet step strip: done ✓, current in accent); lock nothing that could work.
+8. **Recognise, don't recall:** recent files, units next to numbers, current mode visible, shortcuts in tooltips and menus.
+9. **Prevent before warning:** limits, pick lists, snapping; ask "are you sure?" only where undo cannot help.
+Before building a screen, list its states (empty, editing, done, error, unsaved, read-only) with the primary action,
+hint and empty text for each; keep the list in the README under *States and next actions*.
+
+## 3c. Symbols and clickable sketches (every app, learned 11/12/2026)
+- **Greek letters and maths symbols never sit inside `text-transform: uppercase`**: it turns η into H, α into Α, σ into Σ.
+  Wrap them in a span with `text-transform: none` (and a test that the heading text still contains them).
+- **Clickable SVG sketches:** only transparent hit areas take clicks (`svg * { pointer-events: none }`, `.hit { pointer-events: all }`),
+  otherwise a drawn line or label on top swallows the click. Each clickable part is `role="button" tabindex="0"` with a
+  `<title>` saying what a click does; Enter and Space choose; hover (dashed outline) must look different from the chosen
+  state (tint). Use one listener per sketch (event delegation), since the sketch is redrawn on every change.
+
+## 3d. Less is more, and changes keep the old way (every app, lifted from the work tools 13/12/2026)
+- **Less is more:** short labels, plain words, no decorative noise (he removed ☐ boxes and ▲▼ arrows from Gantt).
+- **Things stay where the user put them:** no automatic view changes, zooms or jumps while he is drawing or editing.
+- **No secret gestures:** every double-click, drag, long-press or modifier key is named in a tooltip and in Help.
+- **Changing an existing behaviour keeps the old one as a setting** ("a default with a switch"); the old code path
+  stays untouched. **Exception:** a check that makes data or a model *invalid* is one strict rule with no setting: an
+  error that says how to correct it.
+
+## 4. Architecture: modular from day one
+How the files are laid out depends on the platform: hosted phone apps use native ES modules with no build step
+(`mobile.md` §0); offline work tools keep modular source and join it into one HTML file (`STANDARD.md` §0); Tekla
+macros are one `.cs` file each (the Tekla skills). The principles are the same everywhere:
+- **One job per module.** If a file grows past ~400–600 lines or does two different things, split it.
+- **Clear boundaries:** modules talk through exported functions, not shared globals. **One place changes the data**
+  (`state.js`); UI modules never write to storage directly.
+- **Pure logic in `lib/`** (calculations, parsing, formatting), no DOM, so it can be unit tested without a page.
+- **Edit the source, never a built or copied output.** The repo is the master copy.
+- Readable code: normal formatting, one statement per line, short comments explaining *why*. Prefer clarity over
+  cleverness: Tõnis should be able to read it.
+- No frameworks; self-hosted fonts and libraries. A bundler (e.g. Vite) only if an app truly needs npm packages or
+  gets very large; discuss first.
+
+## 5. Privacy and safety defaults
+- **No secrets and no personal data in a repository.** Several repos are public. Keys live in Apps Script or on the device.
+- **Sensitive data (money, health, work projects…) stays on the device by default.** If it must sync (e.g. two people
+  sharing a budget), discuss the options (Google Sheet via Apps Script, a Dropbox file, a small database service) and
+  their privacy trade-offs before building. Work project data never reaches his Claude account.
+- **Self-host fonts and libraries** (no Google Fonts or CDN calls for normal users), with licence files and a short credits line.
+- **Any analytics or usage counting is opt-in** (ask Yes/No first; nothing sent before Yes) and anonymous.
+- Add a short **Privacy** section in the app's settings: what stays local, what is sent where, how long it is kept, how to delete.
+- Old server-side data gets **automatic cleanup** (state the retention).
+- Use made-up test data, never real household, member or project data.
+
+## 6. Platform standards (L2)
+Read the platform file from the table at the top before touching an app's layout, input, saving or navigation. Each
+L2 file holds the platform's layout, tests and delivery details; they are deliberately not repeated here, so they
+cannot drift. When an app closes a gap in its platform standard, update the app's own status (`docs/STATUS.md` for
+phone apps, the status table in `STANDARD.md` for work tools).
+
+## 7. Versioning, testing, delivery
+- **Versions** (chosen Nov 2026, all apps, tools and macros): **MAJOR.MINOR.PATCH**, digits only, no dates, each
+  counting its own. PATCH a fix or small tweak, MINOR something new or visible, MAJOR a break (a data file older
+  versions cannot read, settings that make old usage wrong). Bump with every delivered change and log it in CHANGELOG.md.
+- Keep a **TODO.md** per app with sections Next / To check / Ideas / Done. He sends ideas and fixes mid-work while
+  testing: queue them there so nothing is lost between sessions.
+- **Test every change** as far as the platform allows (the L2 file says how): unit tests for pure logic, Playwright
+  for web apps (Chromium is pre-installed), static checks for Tekla macros. Take screenshots of layout changes and
+  look at them; check for page errors.
+- Things only a real device can confirm (audio, microphone, lock screen, real Safari behaviour, a Tekla run) are named
+  honestly as "please check on your phone / by hand / in Tekla".
+- Commit code, CHANGELOG, README and TODO together, and say exactly what changed and where it goes (which file to
+  open or upload, or which run to check). Keep the README current: what the app is, how to use it, keyboard
+  shortcuts, files, privacy, credits.
+
+## 7b. Code hygiene (global rule, every app)
+Regularly check for **dead code, duplicate logic, unused components and unnecessary complexity**, and suggest cleanup.
+- **When:** at the end of every larger change, whenever a file passes ~400 lines, and before each MINOR/MAJOR version bump.
+- **What to look for:** functions, CSS classes, DOM ids and files nothing uses any more; the same logic in two places
+  (move it to `lib/` or `shared/`); leftover flags, commented-out blocks and old migration paths that are no longer
+  reachable; abstractions with one caller; settings nobody can change.
+- **How:** search for each export and selector before calling it unused (`grep -rn`); for work tools, let the build
+  print a short list of unreferenced functions as a warning, never a build failure.
+- **Suggest, don't silently delete:** list the findings in a short "Cleanup suggestions" block (file, what, why it is
+  safe, estimated lines saved), then do the ones he agrees to. Pure removals with no behaviour change can go in the
+  same delivery if tests stay green.
+- Every cleanup keeps old data files loading, runs the full unit and UI tests, and is logged in CHANGELOG.md as "Cleanup".
+- Ideas that are bigger than a quick tidy go into TODO.md under *Ideas*.
+
+## 7c. Debugging and optimising: a feedback loop, not guesses (global rule, chosen 12/12/2026)
+Learned on the Tekla macros, where nothing can run before Tõnis runs it. He gives as much feedback as needed; ask for
+exactly what helps, then get sharp code out fast.
+- **The code reports what it saw:** inputs, intermediate values, decisions taken, and how long each step took
+  (`performance.now()`, a timestamp per step). Write it where Claude can read it: a log file in a connected folder,
+  the feedback notes (`Ctrl+Alt+F`), a copyable diagnostics block, or the console in Playwright.
+- **Read the results yourself** where a folder is connected; otherwise ask for exactly one thing: a run, a log, a
+  screenshot, a recording or a sample file (made-up data where possible).
+- **Measure before optimising:** time the steps, then speed up the slow one. Guesses about the slow part are often
+  wrong (the Tekla drawing check took 28 s, estimated "a few seconds").
+- **A failed fix gets more logging, not another guess:** add the values that would explain it and ask for one more run.
+- **Reproduce first:** turn the report into a failing test or Playwright check where possible, then fix until it passes.
+- **Close the loop:** record what the run confirmed (README *Tested on*, TODO *To check by hand*, the right level of
+  this tree when it is a lasting fact), and remove temporary diagnostics once the question is answered (7b).
+
+## 8. Teaching as we go (Tõnis wants to learn)
+After each change, add a short **"What changed, and why"** (2–4 sentences, plain words):
+- name the files touched and what each is responsible for;
+- name one concept involved when it is new to him (e.g. "module", "event listener", "IndexedDB", "pure function",
+  "CSS grid", "keydown event"), explained in one or two sentences;
+- now and then, when a change is small and safe, offer him the chance to make it himself: point to the exact file and
+  lines, explain what to change, and review his result.
+
+Keep the main answer short and practical; the teaching note is a small addition, not a lecture. An app may switch it
+off for quick look-only changes (Kitchen's quick design mode).
+
+## 9. Communication
+- Use his terms (e.g. "moderator" in Part Coach, "Gantt" vs "Planner"). Be brief: what changed, how it was tested,
+  what to check on his phone, laptop or in Tekla.
+- He writes short, informal requests (typos, screenshots) and tests by hand precisely. When he corrects a reading of
+  his request, re-read his words and his screenshot before guessing again; trust his evidence.
+- Be honest about limits, slips (e.g. "the docs went in a second commit") and legal grey areas (not legal or
+  financial advice), and suggest the simpler option when two would work.
+- **Sessions about 90 minutes,** one feature or one batch per session. When a session passes that, say so once.
+  Wrap-up (when he says "wrap up" or runs `/wrap-up`): follow the repo's `.claude/commands/wrap-up.md` where it has
+  one, and file each lasting lesson at the right level of the tree.

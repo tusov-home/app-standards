@@ -1,8 +1,8 @@
-# Mobile standard: phone apps
+# Mobile standard: phone apps (level 2)
 
 For every hosted app that people use mostly on a phone: **Budgeting**, **Kitchen**, and new household or choir apps.
-Desktop work tools follow `docs/STANDARD.md` in `tusov-home/engineeringtools` instead. General rules for every app
-(guiding the user, keyboard shortcuts, privacy, modules, teaching) are in `SKILL.md` next to this file.
+Level 2 under the `how-i-build` skill (values, workflow, keyboard, privacy, teaching): follow that first. Desktop work
+tools follow `docs/STANDARD.md` in `tusov-home/engineeringtools` instead. The `phone-apps` account skill only points here.
 
 **Behaviour and structure are shared; looks are free.** Everything in this file is the same in every phone app, so
 they all work the same way in the hand. Colours, font, materials, icons, motion style and tone of voice belong to each
@@ -13,7 +13,33 @@ app and live in its `docs/STYLE.md` (section 13).
 [phone] ones after a change. Measured targets are WCAG 2.2 AA and Chrome's Core Web Vitals.
 
 Written 05/12/2026 after reading Budgeting and Kitchen; reviewed critically 06/12/2026. Both apps run the shared
-phone checks (§14). Gaps per app are in the status table at the end.
+phone checks (§14). **Each app keeps its own status against this file in `docs/STATUS.md`** (level 3): fix a gap when
+touching that area and tick it there.
+
+## 0. Files and modules (no build step)
+
+Native browser ES modules, so GitHub Pages serves the files as they are (no Node, no bundler, upload and done).
+The principles behind this layout are in `how-i-build` §4.
+
+```
+index.html          page structure only; loads <script type="module" src="js/main.js">
+css/style.css       the look (colour tokens on :root, light + dark)
+js/main.js          starts the app, wires modules together; little logic of its own
+js/version.js       APP_VERSION (MAJOR.MINOR.PATCH), shown next to the title
+js/state.js         the app's data model and the only place that changes it
+js/storage.js       IndexedDB / localStorage, import/export, backups
+js/sync.js          sync with the app's Google Sheet through apps-script/Code.gs (if it syncs)
+js/ui/*.js          one file per screen or component (render + event handlers)
+js/ui/shortcuts.js  all keyboard shortcuts in one table
+js/lib/*.js         pure helpers with no DOM access (calculations, parsing, formatting)
+sw.js, manifest.webmanifest   offline and install (§7)
+vendor/, fonts/     self-hosted libraries and fonts with their LICENSE files
+tests/              unit tests, Playwright, phone.config.json, made-up data only
+docs/STYLE.md       looks and the app's own rules; docs/STATUS.md its status against this file
+README.md, CHANGELOG.md, TODO.md, CLAUDE.md
+```
+
+Delivery: commit and push to `main`, then check the "pages build and deployment" run and report green or red.
 
 ## 1. Reach and layout
 
@@ -115,7 +141,7 @@ phone checks (§14). Gaps per app are in the status table at the end.
 
 ## 6. Guiding: one next step, and where messages go
 
-The general rules are in SKILL.md §3b; on a phone they take this shape.
+The general rules are in `how-i-build` §3b; on a phone they take this shape.
 
 - **Next-step bar** in apps with routines: one slim bar just above the bottom bar, on every page, with the single
   next action and a button that does it (and a key on the laptop, e.g. `G`). It hides when nothing is due. A small
@@ -262,50 +288,3 @@ live at the top of `css/style.css`; STYLE.md says why they look that way, the CS
 - No page errors in the console.
 - **Please check on your phone** (a test cannot): haptics, wake lock, share sheet, install prompt, the real keyboard,
   safe areas on a phone with a notch, TalkBack, Back on native dialogs, reminders.
-
-## Status per app (13/12/2026)
-
-✓ done · ✗ missing · **to check** = not confirmed · n/a = does not apply. "shared" = measured by the shared phone
-checks (Budgeting 77/77, Kitchen 74/74, speed included). Versions in the header are the ones last checked.
-
-| Rule | Budgeting (2.1.0) | Kitchen (1.0.0) |
-|---|---|---|
-| §1 Bottom bar, thumb zone, swipe between pages | ✓ | ✓ |
-| §1 No sideways-scrolling navigation strips | ✓ | ✓ |
-| §1 `viewport-fit=cover` with safe-area insets | ✓ shared | ✓ shared |
-| §1 `interactive-widget=resizes-content` | ✓ shared | ✓ shared |
-| §1 Bars step aside while typing; focus never hidden | ✓ shared | ✓ shared (search/add docks hold the field and stay) |
-| §1 Landscape / big screens | ✓ shared (no sideways scroll) | ✓ shared (no sideways scroll) |
-| §2 Targets ≥ 44 px | ✓ shared | ✓ shared |
-| §3 Money and amounts: `inputmode="decimal"`, comma | ✓ | n/a (quantities: check) |
-| §3 Errors inline in forms | ✓ (form error line) | **to check** |
-| §4 Undo toast instead of questions, no `confirm()` | ✓ shared | ✓ shared |
-| §4 Error safety net + local log | ✓ shared | ✓ shared |
-| §4 Form drafts survive the app being closed | ✓ (every form) | ✓ (recipe form) |
-| §4 Taps ≤ 200 ms under 4× CPU slowdown (INP) | ✓ shared (7 taps; worst 72 ms with 2 years of data) | ✓ shared (6 taps; worst 88 ms) |
-| §5 Back closes sheet/dialog, pages have addresses | ✓ (hash pages, native dialog) | ✓ (hash routes) |
-| §6 Next-step bar with pure `nextStep()` | ✓ | n/a for now (no fixed routine; revisit for the cooking plan) |
-| §6 One channel per message | **to check** ("not locked yet" appears as notice and bar) | **to check** |
-| §6 Tappable notices look tappable | ✓ | **to check** |
-| §7 Offline, `no-cache` fetch, `APP_FILES` | ✓ shared | ✓ shared |
-| §7 Update banner | ✓ | ✓ (`js/update.js`) |
-| §7 What's new after an update | ✓ (`WHATS_NEW` in `js/version.js`; on phones: to check) | ✗ |
-| §7 Backup restore test from previous version | **to check** | **to check** |
-| §7 Fast start ≤ 1 s, CLS < 0.1, 2 years of data | ✓ shared (start 0,3 s; pages ≤ 65 ms) | ✓ shared (start 0,1 s, greeting once a day; pages ≤ 77 ms) |
-| §7 `storage.persist()`, backup file | ✓ | ✓ |
-| §8 Reminder outside the app | ✗ | n/a? |
-| §9 axe check, no serious findings | ✓ shared (pages + 4 dialogs) | ✓ shared (pages + 2 dialogs) |
-| §9 TalkBack pass | ✗ | ✗ |
-| §9 200 % text size | ✓ shared (no sideways scroll; cut-off text: look) | ✓ shared (same) |
-| §10 "Both changed it" shown where it matters | ✗ (newer wins silently) | ✗ |
-| §10 Oldest-format fixture test | **to check** | **to check** |
-| §11 Small text ≥ 12 px, contrast | ✓ shared | ✓ shared |
-| §11 Glossary in STYLE.md | ✗ | ✗ |
-| §11 Hide amounts | ✗ | n/a |
-| §12 Content security policy | ✓ shared | ✓ shared |
-| §14 Runs the shared checks | ✓ | ✓ |
-| §14 Saved reference screenshots | ✗ | ✗ |
-| §14 Speed part of the shared checks | ✓ | ✓ |
-| Version MAJOR.MINOR.PATCH | compare ready; switch with the next release | compare ready (`js/lib/versions.js`); date + letter |
-
-Fix gaps when the app is next touched, and update this table.

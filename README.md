@@ -1,13 +1,13 @@
 # App standards
 
-The shared rules for every app Tõnis builds, in one place. This repo holds the **master copy** of the
-`home-web-app-builder` skill.
+The root of the rules for every app and tool Tõnis builds, and the phone app standard.
 
 ```
-home-web-app-builder/SKILL.md   good practice for every app (layer 1) and where to find the rest
-home-web-app-builder/mobile.md  the phone app standard (layer 2): Budgeting, Kitchen, household and choir apps
-tests/phone_checks.py           the shared phone checks every phone app runs (mobile.md §14)
-tests/vendor/axe.min.js         axe-core 4.14.1 (accessibility checker, MPL-2.0, see axe-LICENSE.txt)
+how-i-build/SKILL.md     level 1: values and workflow for everything (the claude.ai account skill is a copy of this)
+phone-apps/SKILL.md      the account pointer skill to mobile.md (the account copy is identical)
+mobile.md                level 2: the phone app standard (Budgeting, Kitchen, household and choir apps); only here
+tests/phone_checks.py    the shared phone checks every phone app runs (mobile.md §14)
+tests/vendor/axe.min.js  axe-core 4.14.1 (accessibility checker, MPL-2.0, see axe-LICENSE.txt)
 ```
 
 ## Shared phone checks
@@ -31,26 +31,29 @@ optional `before`, `steps`, `after`), `big_data` (steps that add two years of ma
 `{"js_file": "tests/bigdata.js"}` then a reload), optional `cpu_slowdown` (4), `start_budget_ms` (1000),
 `switch_budget_ms` and `tap_budget_ms` (200). Run one part with `--only speed`.
 
-## Three layers
+## The rule tree
 
-| Layer | What | Where |
-|---|---|---|
-| 1. Every app | guiding the user, keyboard shortcuts, privacy, modules, tests, teaching notes | `home-web-app-builder/SKILL.md` |
-| 2a. Phone apps | thumb zone, touch, quick entry, Back, offline, sync | `home-web-app-builder/mobile.md` |
-| 2b. Desktop work tools | look and saving of the offline engineering tools | `docs/STANDARD.md` in `tusov-home/engineeringtools` |
-| 3. One app | colours, font, mood, its own feature rules | `docs/STYLE.md` in that app's repo |
+```
+L1  how-i-build                    this repo, how-i-build/SKILL.md
+ ├─ L2  phone apps                 this repo, mobile.md
+ ├─ L2  desktop work tools         tusov-home/engineeringtools, docs/STANDARD.md
+ └─ L2  Tekla macros               tusov-home/tekla-macros, .claude/skills/
+       └─ L3  one app or tool      its CLAUDE.md, docs/STYLE.md, docs/STATUS.md, TODO.md
+```
 
-Behaviour and structure are shared; looks are free. Each app's `CLAUDE.md` points here and to its own STYLE.md;
-nothing is copied, so nothing can drift.
+Each rule lives at one level (the highest where it is true); lower levels only add or narrow; each level points up and
+never copies. Behaviour and structure are shared; looks are free.
 
 ## Changing a rule
 
-1. Change the file here and commit.
-2. Send the same change to the claude.ai skill (the copy chats actually load): Claude proposes it as a skill card
-   (SKILL.md only) or as a `.skill` package (when `mobile.md` changed too), and Tõnis saves it.
-3. `engineeringtools/.claude/skills/home-web-app-builder/SKILL.md` is a mirror for Claude Code on the work PC:
-   copy SKILL.md there in the same session (`check_skill.py` in that repo warns when they differ).
+| Level | Edit | Then |
+|---|---|---|
+| L1 | `how-i-build/SKILL.md` here | send the same change as a skill card (`propose_skills`, edits against the account copy); Tõnis saves it |
+| L2 phone | `mobile.md` here | nothing: the `phone-apps` account skill only points here |
+| L2 work tools, Tekla | the file in that repo | nothing |
+| L3 | the app's repo | nothing |
 
-Never edit only the claude.ai copy or only a mirror.
+The account copies (`how-i-build`, `phone-apps`) are the only copies anywhere; there are no mirrors in other repos.
+Change a pointer skill only when the pointer itself changes (repo name, the few fallback rules in it).
 
 This repo is private: the skill mentions the work PC and how the tools are delivered.
