@@ -263,12 +263,12 @@ live at the top of `css/style.css`; STYLE.md says why they look that way, the CS
 - **Please check on your phone** (a test cannot): haptics, wake lock, share sheet, install prompt, the real keyboard,
   safe areas on a phone with a notch, TalkBack, Back on native dialogs, reminders.
 
-## Status per app (06/12/2026)
+## Status per app (13/12/2026)
 
 ✓ done · ✗ missing · **to check** = not confirmed · n/a = does not apply. "shared" = measured by the shared phone
-checks (both apps 74/74, speed included).
+checks (Budgeting 77/77, Kitchen 74/74, speed included). Versions in the header are the ones last checked.
 
-| Rule | Budgeting (2026-12-06 h) | Kitchen (2026-12-06 b) |
+| Rule | Budgeting (2.1.0) | Kitchen (1.0.0) |
 |---|---|---|
 | §1 Bottom bar, thumb zone, swipe between pages | ✓ | ✓ |
 | §1 No sideways-scrolling navigation strips | ✓ | ✓ |
@@ -289,7 +289,7 @@ checks (both apps 74/74, speed included).
 | §6 Tappable notices look tappable | ✓ | **to check** |
 | §7 Offline, `no-cache` fetch, `APP_FILES` | ✓ shared | ✓ shared |
 | §7 Update banner | ✓ | ✓ (`js/update.js`) |
-| §7 What's new after an update | ✗ | ✗ |
+| §7 What's new after an update | ✓ (`WHATS_NEW` in `js/version.js`; on phones: to check) | ✗ |
 | §7 Backup restore test from previous version | **to check** | **to check** |
 | §7 Fast start ≤ 1 s, CLS < 0.1, 2 years of data | ✓ shared (start 0,3 s; pages ≤ 65 ms) | ✓ shared (start 0,1 s, greeting once a day; pages ≤ 77 ms) |
 | §7 `storage.persist()`, backup file | ✓ | ✓ |
