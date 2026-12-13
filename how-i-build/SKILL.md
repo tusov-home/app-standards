@@ -214,6 +214,37 @@ off for quick look-only changes (Kitchen's quick design mode).
   his request, re-read his words and his screenshot before guessing again; trust his evidence.
 - Be honest about limits, slips (e.g. "the docs went in a second commit") and legal grey areas (not legal or
   financial advice), and suggest the simpler option when two would work.
-- **Sessions about 90 minutes,** one feature or one batch per session. When a session passes that, say so once.
-  Wrap-up (when he says "wrap up" or runs `/wrap-up`): follow the repo's `.claude/commands/wrap-up.md` where it has
-  one, and file each lasting lesson at the right level of the tree.
+- **Sessions about 90 minutes,** one feature or one batch per session. When a session passes that, say so once and
+  offer the wrap-up (§10).
+
+## 10. Wrap-up: every lesson on its level
+When he says "wrap up" or runs `/wrap-up`, or at the end of a session that passed about 90 minutes. A short check,
+not a report: change only what makes the next session better. "Nothing to update" is a fine result, said in one line.
+A repo's `.claude/commands/wrap-up.md` adds only its own steps (its checks, its files) to this one.
+
+1. **Unfinished work:** anything built but not committed, pushed or delivered? Finish it or name it.
+2. **Open items:** every request, bug, idea and "check by hand" step from the session is in the app's `TODO.md`
+   (Next / To check / Ideas; delivered items in Done with their version), not only in the chat.
+3. **Lessons and decisions, each on its level.** For every new rule, preference, trap or fact, ask top-down; the
+   first yes wins:
+   - Would it hold for **any app on any platform** (a value, a way of working with him)? → L1, this skill.
+   - For **every app of one platform**? → L2: `mobile.md`, `STANDARD.md` or a Tekla skill.
+   - Only for **this app**? → L3, by kind: how to work on it → `CLAUDE.md`; looks → `docs/STYLE.md`; a gap in the
+     platform standard closed → `docs/STATUS.md` (or the status table); a trap that cost time → the repo's traps
+     or lessons section; how to use it → `README.md`.
+   - Only **this session's work**? → not a rule: `TODO.md`, or nothing.
+
+   Then three checks: **already written** somewhere? Don't repeat it. The **same rule now in two places** on one
+   level (two apps, two platforms)? Suggest lifting it one level up and leaving a pointer in both. Something
+   **written too high** (true for one app only)? Suggest moving it down.
+4. **Stale lines:** versions, paths, file names, counts, "not built yet", status rows this session made wrong.
+5. **Cleanup to suggest:** dead code, duplicate logic, two docs saying the same thing (§7b).
+
+**Reply** with what was updated, then the lessons as a short table so he sees the reasoning:
+
+| Lesson | Level | File | Why this level |
+|---|---|---|---|
+
+Small fixes (1, 2, 4): just do them, in one commit (`docs: wrap-up …`). New rules and their level (3) and cleanups
+(5): give a recommendation and let him choose. An L1 change also needs a skill card (see *Changing a rule* at the top).
+No session log or summary file: git history and CHANGELOGs are the log.
