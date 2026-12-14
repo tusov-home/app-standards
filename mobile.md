@@ -269,6 +269,12 @@ weights; materials (flat, paper, frosted glass…); icon style; corner radii; mo
 the glossary; feature rules that only this app has (e.g. Kitchen's sheet stack, Budgeting's monthly routine). Tokens
 live at the top of `css/style.css`; STYLE.md says why they look that way, the CSS holds the values.
 
+**For a new app, write STYLE.md before any CSS:** 4–6 named colours, the font(s) and their roles, and a rough text
+sketch of the main screen. Then check the plan against typical "AI-made" looks and change what is only a default:
+cream background with a terracotta accent; near-black with one acid-green accent; identical rounded cards with the
+same grey shadow; CAPITAL labels above every heading; "A · B · C" meta lines; "→" on every button. The app's own
+subject (money, cooking, singing) is where its look comes from. A look Tõnis asks for always wins.
+
 ## 14. Tests (in every phone app)
 
 - **Shared checks, one copy:** the checks that are the same in every app (tap sizes, 12 px text, sideways scrolling

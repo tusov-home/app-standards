@@ -102,7 +102,10 @@ signifiers, feedback, constraints; Nielsen's heuristics).
    first song (N)").
 5. **Disabled means explained:** the tooltip says why and what unlocks it, or keep it enabled and answer with a toast
    naming the missing step.
-6. **Every refusal or error names the way out** in one sentence; never only "Error" or "Invalid".
+6. **Every refusal or error names the way out** in one sentence; never only "Error" or "Invalid". Errors say what
+   happened and don't apologise. **One action, one name, everywhere:** a button says exactly what happens ("Save changes", not "Submit"), and the
+   toast or status uses the same word ("Publish" → "Published"). Name things by what the user does, not by how the
+   code works.
 7. **Show where you are** in multi-step work (a quiet step strip: done ✓, current in accent); lock nothing that could work.
 8. **Recognise, don't recall:** recent files, units next to numbers, current mode visible, shortcuts in tooltips and menus.
 9. **Prevent before warning:** limits, pick lists, snapping; ask "are you sure?" only where undo cannot help.
@@ -119,6 +122,8 @@ hint and empty text for each; keep the list in the README under *States and next
 
 ## 3d. Less is more, and changes keep the old way (every app, lifted from the work tools 13/12/2026)
 - **Less is more:** short labels, plain words, no decorative noise (he removed ☐ boxes and ▲▼ arrows from Gantt).
+- **Structure carries information:** borders, dividers, numbering and small labels appear only when they tell the
+  user something; numbers (1, 2, 3) only for a real sequence.
 - **Things stay where the user put them:** no automatic view changes, zooms or jumps while he is drawing or editing.
 - **No secret gestures:** every double-click, drag, long-press or modifier key is named in a tooltip and in Help.
 - **Changing an existing behaviour keeps the old one as a setting** ("a default with a switch"); the old code path
@@ -166,7 +171,8 @@ phone apps, the status table in `STANDARD.md` for work tools).
   testing: queue them there so nothing is lost between sessions.
 - **Test every change** as far as the platform allows (the L2 file says how): unit tests for pure logic, Playwright
   for web apps (Chromium is pre-installed), static checks for Tekla macros. Take screenshots of layout changes and
-  look at them; check for page errors.
+  look at them; check for page errors. While looking, ask once "which decoration could go?" (remove one accessory
+  before leaving the house).
 - Things only a real device can confirm (audio, microphone, lock screen, real Safari behaviour, a Tekla run) are named
   honestly as "please check on your phone / by hand / in Tekla".
 - **Every delivery ends with one line "Not checked / skipped:"** naming what was not tested, any shortcut taken and
