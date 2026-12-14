@@ -23,7 +23,7 @@ L1  how-i-build (this file)              values and workflow for everything
 |---|---|
 | A phone app (Budgeting, Kitchen, new household or choir apps) | `mobile.md` in `tusov-home/app-standards` |
 | An offline work tool (STM, Gantt, Snip & sketch, Rebar, Year planner, new ones) | `docs/STANDARD.md` in `tusov-home/engineeringtools` |
-| A Tekla macro | the skills in `tusov-home/tekla-macros/.claude/skills/` (macro windows borrow the look from STANDARD.md) |
+| A Tekla macro | the skills in `tusov-home/tekla-macros/.claude/skills/` (macro windows: guidance from STANDARD.md, look from Tekla's own dialogs) |
 | Any app | then its own `CLAUDE.md` and, for looks, its `docs/STYLE.md` |
 
 **How the tree stays clean:**
@@ -187,6 +187,8 @@ phone apps, the status table in `STANDARD.md` for work tools).
 - Commit code, CHANGELOG, README and TODO together, and say exactly what changed and where it goes (which file to
   open or upload, or which run to check). Keep the README current: what the app is, how to use it, keyboard
   shortcuts, files, privacy, credits.
+- **In a claude.ai cloud chat, ask once before the first push to `main`** (learned 14/12/2026: auto mode blocks it
+  without his OK). Ask together with the first delivery; his "access to repo allowed" covers the rest of the session.
 
 ## 7b. Code hygiene (global rule, every app)
 Regularly check for **dead code, duplicate logic, unused components and unnecessary complexity**, and suggest cleanup.
