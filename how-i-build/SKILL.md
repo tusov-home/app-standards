@@ -45,6 +45,10 @@ send. Behaviour and structure are shared; looks are free.
 - Small, unambiguous changes: just build them.
 - Propose a lean first version (the smallest thing that is actually useful) and a list of "later" ideas, instead of
   building everything at once.
+- **Before writing code, stop at the first rung that holds** (from the ponytail ruleset, 14/12/2026): does it need to
+  exist at all → is it already in this codebase (`lib/`, `shared/`) → does the browser or .NET already do it
+  (`<dialog>`, `<input type="date">`, `Intl.NumberFormat`, `structuredClone`) → only then the smallest code that works.
+  Read the code it touches first, so the answer is based on the real flow.
 - Settle early: who uses it (one person or shared), where the data lives, what is sensitive.
 
 ## 1b. Who does the work: Opus plans and reviews, Sonnet builds (chosen Dec 2026)
@@ -145,6 +149,8 @@ macros are one `.cs` file each (the Tekla skills). The principles are the same e
 - Add a short **Privacy** section in the app's settings: what stays local, what is sent where, how long it is kept, how to delete.
 - Old server-side data gets **automatic cleanup** (state the retention).
 - Use made-up test data, never real household, member or project data.
+- **Lean never cuts these:** checking input from outside (files, pasted text, server replies), protection against data
+  loss (saving, old files still loading), privacy, and keyboard access.
 
 ## 6. Platform standards (L2)
 Read the platform file from the table at the top before touching an app's layout, input, saving or navigation. Each
@@ -163,6 +169,10 @@ phone apps, the status table in `STANDARD.md` for work tools).
   look at them; check for page errors.
 - Things only a real device can confirm (audio, microphone, lock screen, real Safari behaviour, a Tekla run) are named
   honestly as "please check on your phone / by hand / in Tekla".
+- **Every delivery ends with one line "Not checked / skipped:"** naming what was not tested, any shortcut taken and
+  any risk he should know about ("none" is a fine answer).
+- **A deliberate shortcut gets a marker comment** where it sits: `// later: <what and when to revisit>` (or the
+  file's own comment style). Never a silent shortcut.
 - Commit code, CHANGELOG, README and TODO together, and say exactly what changed and where it goes (which file to
   open or upload, or which run to check). Keep the README current: what the app is, how to use it, keyboard
   shortcuts, files, privacy, credits.
@@ -224,7 +234,9 @@ A repo's `.claude/commands/wrap-up.md` adds only its own steps (its checks, its 
 
 1. **Unfinished work:** anything built but not committed, pushed or delivered? Finish it or name it.
 2. **Open items:** every request, bug, idea and "check by hand" step from the session is in the app's `TODO.md`
-   (Next / To check / Ideas; delivered items in Done with their version), not only in the chat.
+   (Next / To check / Ideas; delivered items in Done with their version), not only in the chat. Collect the
+   `later:` markers too (`grep -rn "later:"`, skipping `node_modules` and build output) and make sure each has a line
+   under *Ideas*.
 3. **Lessons and decisions, each on its level.** For every new rule, preference, trap or fact, ask top-down; the
    first yes wins:
    - Would it hold for **any app on any platform** (a value, a way of working with him)? → L1, this skill.
