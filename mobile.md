@@ -242,9 +242,9 @@ The general rules are in `how-i-build` §3b; on a phone they take this shape.
 - **Light and dark** both designed and tested; follow the phone's setting by default. [auto]
 - **Motion** helps the user follow where something went and is short (150–300 ms). With `prefers-reduced-motion`,
   swap movement for a fade or nothing. [auto]
-- **Words:** each app keeps a short **glossary** in `docs/STYLE.md` (one name per thing: *pocket*, *wallet*,
-  *deposit*, *withdraw*) and uses it everywhere; buttons start with a verb; numbers carry their unit; dates and
-  amounts use `Intl` with the app's locale. UI language is a per-app choice (English now; a second language means all
+- **Words** follow how-i-build §3b (verbs on buttons, one name per thing, units). Here: each app keeps its
+  **glossary** in `docs/STYLE.md` (*pocket*, *wallet*, *deposit*, *withdraw*); dates and amounts use `Intl` with the
+  app's locale. UI language is a per-app choice (English now; a second language means all
   text in one module per language). [look]
 - **Privacy on screen** (money and health apps): a "Hide amounts" switch shows •••• instead of numbers, for showing
   the phone to someone. [auto]

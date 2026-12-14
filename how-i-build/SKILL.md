@@ -33,6 +33,8 @@ L1  how-i-build (this file)              values and workflow for everything
 3. **Each level points up, never copies.** Only this file has a copy in the claude.ai account. L2 files live only in
    their repo; the account holds short pointer skills to them. Per-app facts (status of the standard, versions) stay
    in the app's repo.
+4. **Outside rulesets (skills, plugins, guides) are a quarry, not a second rulebook:** take the single ideas that fit,
+   write each on its level here, and name the source. Don't install the package next to this tree.
 
 **Changing a rule:** L1: edit `how-i-build/SKILL.md` in `tusov-home/app-standards`, commit, then send the same change
 as a skill card (the account copy is what chats load). L2 and L3: edit the file in its repo and commit; nothing to
@@ -103,9 +105,12 @@ signifiers, feedback, constraints; Nielsen's heuristics).
 5. **Disabled means explained:** the tooltip says why and what unlocks it, or keep it enabled and answer with a toast
    naming the missing step.
 6. **Every refusal or error names the way out** in one sentence; never only "Error" or "Invalid". Errors say what
-   happened and don't apologise. **One action, one name, everywhere:** a button says exactly what happens ("Save changes", not "Submit"), and the
-   toast or status uses the same word ("Publish" → "Published"). Name things by what the user does, not by how the
-   code works.
+   happened, don't apologise and don't blame ("Couldn't save…", not "You failed to…").
+   - **Words:** buttons say what happens as verb + object ("Save changes", "Discard changes"), never "Submit", "OK"
+     or "Yes/No" on a question; a dialog's question and its buttons make sense read alone. **One action, one name,
+     everywhere:** the toast uses the button's word ("Publish" → "Published"). **One word for one thing**, kept in a
+     vocabulary list (where it lives: the L2 file says). Name things by what the user does, not by how the code
+     works. Short, plain sentences (B1 English).
 7. **Show where you are** in multi-step work (a quiet step strip: done ✓, current in accent); lock nothing that could work.
 8. **Recognise, don't recall:** recent files, units next to numbers, current mode visible, shortcuts in tooltips and menus.
 9. **Prevent before warning:** limits, pick lists, snapping; ask "are you sure?" only where undo cannot help.
