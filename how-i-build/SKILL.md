@@ -178,6 +178,8 @@ phone apps, the status table in `STANDARD.md` for work tools).
   for web apps (Chromium is pre-installed), static checks for Tekla macros. Take screenshots of layout changes and
   look at them; check for page errors. While looking, ask once "which decoration could go?" (remove one accessory
   before leaving the house).
+- **Before someone else gets an app, open it as a new user would** (learned 15/12/2026): an empty browser (private
+  window), the first screen, then the first three clicks. Fix or name whatever is missing, cut off or unexplained.
 - Things only a real device can confirm (audio, microphone, lock screen, real Safari behaviour, a Tekla run) are named
   honestly as "please check on your phone / by hand / in Tekla".
 - **Every delivery ends with one line "Not checked / skipped:"** naming what was not tested, any shortcut taken and
