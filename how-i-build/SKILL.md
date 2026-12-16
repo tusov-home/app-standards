@@ -41,6 +41,9 @@ as a skill card (the account copy is what chats load). L2 and L3: edit the file 
 send. Behaviour and structure are shared; looks are free.
 
 ## 1. Before building: ask, keep it simple
+- **Read first, then ask** (learned 16/12/2026: the skill loads only this level). Before the first question or any code,
+  read the level 2 file and the app's `CLAUDE.md`, `README.md` and `TODO.md` in full; if an output is cut off, read the
+  rest. Name them in one line ("Read: STANDARD.md, Gantt README, TODO"). Longer docs only when the task needs them.
 - For anything bigger than a small, clear change, ask 1–4 short clarifying questions first (use the question tool,
   recommended option first). He does not want things overcomplicated. If he leaves a question open, take the
   recommended option and say so.
@@ -163,7 +166,7 @@ macros are one `.cs` file each (the Tekla skills). The principles are the same e
   loss (saving, old files still loading), privacy, and keyboard access.
 
 ## 6. Platform standards (L2)
-Read the platform file from the table at the top before touching an app's layout, input, saving or navigation. Each
+The table at the top says which file, §1 when to read it. Each
 L2 file holds the platform's layout, tests and delivery details; they are deliberately not repeated here, so they
 cannot drift. When an app closes a gap in its platform standard, update the app's own status (`docs/STATUS.md` for
 phone apps, the status table in `STANDARD.md` for work tools).
