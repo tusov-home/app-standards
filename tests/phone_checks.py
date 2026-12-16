@@ -12,6 +12,7 @@ What it checks (rule numbers from mobile.md):
   static   viewport tag (§1), content security policy (§12), no confirm() (§4), APP_FILES complete (§7)
   phone    on every page (Pixel 7): tap targets ≥ 44 px (§2), text ≥ 12 px (§11), axe: no serious or
            critical findings (§9); the same inside the listed dialogs
+           behind every listed dialog and sheet the page stays still: real finger drags on and beside it (§5)
   widths   340 / 360 / 412 px in light and dark, landscape 915 × 412, text at 200 %: no sideways scrolling
   typing   focusing a text field: other bottom bars step aside, the field is on screen and not covered (§1)
   safety   a request to another site is blocked (§12), an unexpected error shows the banner (§4),
@@ -238,6 +239,60 @@ def phone_checks(app, browser, base, pixel):
         page.screenshot(path=str(app.shots / f"phone-dialog-{d['name']}.png"))
         page.keyboard.press("Escape")
         page.wait_for_timeout(200)
+    ctx.close()
+
+
+# Where everything outside the open card is scrolled to, the page itself included.
+SCROLLED = """(scope) => {
+  const card = document.querySelector(scope);
+  const at = [["page", Math.round(window.scrollY)]];
+  for (const el of document.querySelectorAll("body *")) {
+    if (el.scrollTop > 0 && !(card && card.contains(el))) at.push([el.id || el.className || el.tagName, Math.round(el.scrollTop)]);
+  }
+  return JSON.stringify(at);
+}"""
+
+
+def background_checks(app, browser, base, pixel):
+    """The page behind an open dialog or sheet must not scroll (§5). Uses the browser's own touch
+    input, as made-up touch events never scroll anything."""
+    layers = [(f"dialog {d['name']}", d["page"], d["open"], d.get("scope", "dialog[open]")) for d in app.cfg.get("dialogs", [])]
+    layers += [(f"sheet {s['name']}", s["page"], s.get("open", []), s["scope"]) for s in app.cfg.get("sheets", [])]
+    if not layers:
+        return
+    ctx, page = app.new_page(browser, base, device=pixel, bypass_csp=True)
+    cdp = ctx.new_cdp_session(page)
+    # Every page long enough to scroll, so a missing lock always shows.
+    page.add_style_tag(content="body { min-height: 3000px !important; }")
+
+    def drag_up(x, y):
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y}]})
+        for i in range(1, 13):
+            cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x, "y": y - i * 20}]})
+            page.wait_for_timeout(16)
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+        page.wait_for_timeout(500)  # it may glide on
+
+    # First prove that the finger can scroll a page at all.
+    app.go(page, next(iter(app.pages)))
+    drag_up(4, 500)
+    check("touch", "test finger scrolls an ordinary page", page.evaluate("window.scrollY") > 0)
+    for label, name, steps, scope in layers:
+        app.go(page, name)
+        for step in steps:
+            app.run_step(page, step)
+        page.wait_for_timeout(400)
+        if not page.locator(scope).count() or not page.locator(scope).first.is_visible():
+            check("touch", f"{label}: opens", False, f"{scope} not found")
+            continue
+        before = page.evaluate(SCROLLED, scope)
+        box = page.locator(scope).first.bounding_box()
+        drag_up(box["x"] + box["width"] / 2, min(box["y"] + box["height"] - 20, 600))
+        drag_up(4, 500)  # beside it
+        after = page.evaluate(SCROLLED, scope)
+        check("touch", f"{label}: the page behind stays still", before == after, f"{before} → {after}")
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(400)
     ctx.close()
 
 
@@ -479,7 +534,7 @@ def main():
         with sync_playwright() as p:
             browser = p.chromium.launch()
             pixel = p.devices["Pixel 7"]
-            parts = (phone_checks, width_checks, typing_checks, safety_checks, speed_checks)
+            parts = (phone_checks, background_checks, width_checks, typing_checks, safety_checks, speed_checks)
             only = sys.argv[sys.argv.index("--only") + 1].split(",") if "--only" in sys.argv else None
             if only:  # e.g. --only speed  (while working on one part; the full run is the real check)
                 parts = [p for p in parts if p.__name__.replace("_checks", "") in only]

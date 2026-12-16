@@ -135,6 +135,11 @@ Delivery: commit and push to `main`, then check the "pages build and deployment"
   or dialog is open. Native `<dialog>` already closes with Back in Chrome on Android; a sheet built from a `<div>` needs
   its own history entry. [auto for sheets; phone for native dialogs]
 - **The same steps on the laptop:** `Esc` closes the top layer, like Back. [auto]
+- **The page behind an open dialog or sheet never scrolls**, also when the finger drags beside the card or on the
+  shade. A native `<dialog>` does not stop this by itself. One CSS rule does, and the page keeps its place:
+  `html:has(dialog[open]) { overflow: hidden; }` (add the app's own sheets to the selector), with
+  `scrollbar-gutter: stable` on `html` so nothing shifts sideways on the laptop. The card itself gets
+  `overscroll-behavior: contain`. (Kitchen 1.2.1) [auto]
 - Closing a sheet returns to exactly where the user was (scroll position, the sheet it came from). [auto]
 - After a reload, the app opens on the same page (from the address), or on the page the routine needs next
   (Budgeting: Month until the month is locked, then Wallet). [auto]
@@ -279,10 +284,10 @@ subject (money, cooking, singing) is where its look comes from. A look Tõnis as
 
 - **Shared checks, one copy:** the checks that are the same in every app (tap sizes, 12 px text, sideways scrolling
   at 340/360/412 px light and dark, landscape, 200 % text, typing and focus not hidden, no `confirm()`, offline
-  start, `APP_FILES` complete, CSP blocks other sites, error banner, axe) live in
+  start, the page behind a dialog or sheet staying still, `APP_FILES` complete, CSP blocks other sites, error banner, axe) live in
   **`tusov-home/app-standards/tests/phone_checks.py`**. Each app keeps only `tests/phone.config.json` (pages, made-up
   example data, dialogs, typing field, bottom bars) and runs, with app-standards cloned next to it:
-  `python3 ../app-standards/tests/phone_checks.py tests/phone.config.json`. A new page or dialog goes into the
+  `python3 ../app-standards/tests/phone_checks.py tests/phone.config.json`. A new page, dialog or sheet goes into the
   config the same day. Exemptions the checker knows: screen-reader-only text, links and inline buttons inside a
   sentence (WCAG 2.5.8), a check box or file input measured by its label, a small control with a 44 px `::after`.
 - Playwright with the **Pixel 7** profile (touch, Android user agent) and a **1366 × 768 laptop** driven by keyboard.
