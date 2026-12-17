@@ -115,6 +115,9 @@ Delivery: commit and push to `main`, then check the "pages build and deployment"
 - **When saving waits a moment** (to write quick edits once), copy the data and the id of its item at the moment of the
   edit, and write it at once when another item opens or the app is left (`visibilitychange`, `pagehide`). Otherwise an
   edit can land in the wrong item (Part Coach 3.0.10, `js/ui/edits.js`). [auto]
+- **Change a saved record only through one function that waits its turn** and reads a fresh copy (Part Coach 3.0.15,
+  `libChange()` in `js/storage.js`). Reading, changing and writing back by hand undoes what was saved in between. Test:
+  save two different things in one record at the same moment; both must stay. [auto]
 - **Response time:** a tap answers within **100 ms** (pressed state, toast or the change itself); every interaction
   is done within **200 ms** (INP "good"). Anything over 1 s shows what is happening; nothing over a few seconds runs
   without a way to cancel. [auto: 4× CPU slowdown]

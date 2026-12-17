@@ -147,6 +147,9 @@ macros are one `.cs` file each (the Tekla skills). The principles are the same e
   (`state.js`); UI modules never write to storage directly.
 - **Pure logic in `lib/`** (calculations, parsing, formatting), no DOM, so it can be unit tested without a page.
 - **Edit the source, never a built or copied output.** The repo is the master copy.
+- **An answer that comes late must check that it is still wanted** (learned on Part Coach, 17/12/2026: a tapped tempo, a
+  chosen key and the screen lock were all overwritten by an older request). After every wait (a search, a permission,
+  loading), compare with what the user has done since; if it is out of date, drop it.
 - Readable code: normal formatting, one statement per line, short comments explaining *why*. Prefer clarity over
   cleverness: Tõnis should be able to read it.
 - No frameworks; self-hosted fonts and libraries. A bundler (e.g. Vite) only if an app truly needs npm packages or
@@ -211,6 +214,7 @@ Regularly check for **dead code, duplicate logic, unused components and unnecess
 - **Moving code** (learned on Part Coach, 17/12/2026): first a test that describes today's behaviour and passes on the
   old code, then move without changing anything, then compare the results. Bugs found on the way are fixed and logged separately.
   Code that calculates or edits: run many random steps (a fixed seed) through the old and the new code; the results must be equal.
+  Compare old with old first: if that differs (a real clock, loading), repair the comparison before judging the new code.
 - **Check by machine** for names used but not defined (easy to miss when code moves) and for code swallowed by a `//`
   comment: two Part Coach checks never ran because of that. Example: `tests/check_code.py` in the Part Coach repo.
 - Every cleanup keeps old data files loading, runs the full unit and UI tests, and is logged in CHANGELOG.md as "Cleanup".
@@ -228,6 +232,8 @@ exactly what helps, then get sharp code out fast.
   wrong (the Tekla drawing check took 28 s, estimated "a few seconds").
 - **A failed fix gets more logging, not another guess:** add the values that would explain it and ask for one more run.
 - **Reproduce first:** turn the report into a failing test or Playwright check where possible, then fix until it passes.
+- **A test that fails only sometimes is a finding, not bad luck** (learned 17/12/2026: one led to lost edits in Part
+  Coach). Run it several times on the old and the new code, log what differs, and don't publish before the cause is known.
 - **Close the loop:** record what the run confirmed (README *Tested on*, TODO *To check by hand*, the right level of
   this tree when it is a lasting fact), and remove temporary diagnostics once the question is answered (7b).
 
