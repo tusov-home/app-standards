@@ -231,6 +231,9 @@ The general rules are in `how-i-build` §3b; on a phone they take this shape.
   this too; hers is newer" with a way to put yours back, where it matters (money amounts, approvals). [auto]
 - **Never rename a storage key or field without a migration.** Old data must keep loading; keep a fixture of the
   oldest format still in use and a test that loads it. [auto]
+- **Stored data belongs to the web address** (its domain). Moving an app to another GitHub account or a custom domain
+  gives everyone an empty app; a new path on the same domain keeps the data, but breaks links and home screen icons,
+  because GitHub Pages does not redirect. Decide the address before sharing an app (Part Coach, 17/12/2026). [—]
 - Device-only data (imported statements, timers, settings for this phone, error log, form draft) is named as such in
   the code and in the Privacy section, and never goes into the shared Sheet or a backup. [auto]
 - A change to `apps-script/Code.gs` must be said clearly: Tõnis pastes it by hand. [—]

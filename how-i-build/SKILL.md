@@ -206,6 +206,10 @@ Regularly check for **dead code, duplicate logic, unused components and unnecess
 - **Suggest, don't silently delete:** list the findings in a short "Cleanup suggestions" block (file, what, why it is
   safe, estimated lines saved), then do the ones he agrees to. Pure removals with no behaviour change can go in the
   same delivery if tests stay green.
+- **Moving code** (learned on Part Coach, 17/12/2026): first a test that describes today's behaviour and passes on the
+  old code, then move without changing anything, then compare the results. Bugs found on the way are fixed and logged separately.
+- **Check by machine** for names used but not defined (easy to miss when code moves) and for code swallowed by a `//`
+  comment: two Part Coach checks never ran because of that. Example: `tests/check_code.py` in the Part Coach repo.
 - Every cleanup keeps old data files loading, runs the full unit and UI tests, and is logged in CHANGELOG.md as "Cleanup".
 - Ideas that are bigger than a quick tidy go into TODO.md under *Ideas*.
 
