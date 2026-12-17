@@ -162,6 +162,8 @@ macros are one `.cs` file each (the Tekla skills). The principles are the same e
 - Add a short **Privacy** section in the app's settings: what stays local, what is sent where, how long it is kept, how to delete.
 - Old server-side data gets **automatic cleanup** (state the retention).
 - Use made-up test data, never real household, member or project data.
+- **Never ignore an error before something is overwritten or deleted** (learned 17/12/2026: a failed send, hidden by an
+  empty `catch`, could cost Part Coach members their edits): stop, keep the old data and say why.
 - **Lean never cuts these:** checking input from outside (files, pasted text, server replies), protection against data
   loss (saving, old files still loading), privacy, and keyboard access.
 
@@ -208,6 +210,7 @@ Regularly check for **dead code, duplicate logic, unused components and unnecess
   same delivery if tests stay green.
 - **Moving code** (learned on Part Coach, 17/12/2026): first a test that describes today's behaviour and passes on the
   old code, then move without changing anything, then compare the results. Bugs found on the way are fixed and logged separately.
+  Code that calculates or edits: run many random steps (a fixed seed) through the old and the new code; the results must be equal.
 - **Check by machine** for names used but not defined (easy to miss when code moves) and for code swallowed by a `//`
   comment: two Part Coach checks never ran because of that. Example: `tests/check_code.py` in the Part Coach repo.
 - Every cleanup keeps old data files loading, runs the full unit and UI tests, and is logged in CHANGELOG.md as "Cleanup".

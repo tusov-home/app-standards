@@ -112,6 +112,9 @@ Delivery: commit and push to `main`, then check the "pages build and deployment"
 - **Buttons in a question say what happens:** *Delete recipe* / *Keep it*, never *Yes* / *No*. [look]
 - **Saved means saved:** every change is stored at once; no Save button for normal edits. Sync state is visible but
   quiet (an icon or a word near the title), with the time of the last sync one tap away. [auto]
+- **When saving waits a moment** (to write quick edits once), copy the data and the id of its item at the moment of the
+  edit, and write it at once when another item opens or the app is left (`visibilitychange`, `pagehide`). Otherwise an
+  edit can land in the wrong item (Part Coach 3.0.10, `js/ui/edits.js`). [auto]
 - **Response time:** a tap answers within **100 ms** (pressed state, toast or the change itself); every interaction
   is done within **200 ms** (INP "good"). Anything over 1 s shows what is happening; nothing over a few seconds runs
   without a way to cancel. [auto: 4× CPU slowdown]
@@ -140,6 +143,9 @@ Delivery: commit and push to `main`, then check the "pages build and deployment"
   `html:has(dialog[open]) { overflow: hidden; }` (add the app's own sheets to the selector), with
   `scrollbar-gutter: stable` on `html` so nothing shifts sideways on the laptop. The card itself gets
   `overscroll-behavior: contain`. (Kitchen 1.2.1) [auto]
+- **Opening another item while one is being edited:** without changes the editor just closes; with changes the app asks
+  first (keep, cancel, keep working) and then closes it. Whatever opens the other item waits for the answer. (Part Coach
+  3.0.11, `leaveEditor`) [auto]
 - Closing a sheet returns to exactly where the user was (scroll position, the sheet it came from). [auto]
 - After a reload, the app opens on the same page (from the address), or on the page the routine needs next
   (Budgeting: Month until the month is locked, then Wallet). [auto]
