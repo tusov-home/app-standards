@@ -118,6 +118,11 @@ Delivery: commit and push to `main`, then check the "pages build and deployment"
 - **Change a saved record only through one function that waits its turn** and reads a fresh copy (Part Coach 3.0.15,
   `libChange()` in `js/storage.js`). Reading, changing and writing back by hand undoes what was saved in between. Test:
   save two different things in one record at the same moment; both must stay. [auto]
+- **A save that fails is said, never swallowed.** Writing to `localStorage` or IndexedDB can fail (storage full,
+  private mode). The save function returns whether it worked; on failure a toast says what was not saved and the way
+  out (*Couldn’t save the bookmark on this device. Free some storage, then try again.*), and the screen does not
+  pretend it was. One small module does all device storage, so this is handled once (Part Coach 3.0.20, 3.1.3). [auto:
+  make `setItem` throw in a test]
 - **Response time:** a tap answers within **100 ms** (pressed state, toast or the change itself); every interaction
   is done within **200 ms** (INP "good"). Anything over 1 s shows what is happening; nothing over a few seconds runs
   without a way to cancel. [auto: 4× CPU slowdown]
