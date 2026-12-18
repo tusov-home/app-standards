@@ -60,7 +60,8 @@ send. Behaviour and structure are shared; looks are free.
 Opus plans and reviews; a Sonnet sub-agent implements when that is worth it. Decide per task:
 - **Opus does it directly:** changes in one or two files; debugging where finding the cause is the real work;
   engineering calculation logic that must be exactly right (solver, code checks, rebar rules); anything that can
-  damage a Tekla model.
+  damage a Tekla model; moving one block of code (100–250 lines), where the test and the comparison are the real work
+  (learned on Part Coach, 18/12/2026).
 - **Hand to Sonnet:** a new feature or module across several files once the plan is clear; volume work (many tests,
   repetitive UI parts, repo-wide refactors, docs); long routine tasks that would fill the chat.
 - **The brief carries everything:** the sub-agent starts from zero and sees no chat, so give it the goal, files,
@@ -180,6 +181,8 @@ phone apps, the status table in `STANDARD.md` for work tools).
 - **Versions** (chosen Nov 2026, all apps, tools and macros): **MAJOR.MINOR.PATCH**, digits only, no dates, each
   counting its own. PATCH a fix or small tweak, MINOR something new or visible, MAJOR a break (a data file older
   versions cannot read, settings that make old usage wrong). Bump with every delivered change and log it in CHANGELOG.md.
+  Versions are compared number by number, never as text: 3.1.10 is newer than 3.1.9. Before an app's first `.10`,
+  check that its update check does that (learned 18/12/2026).
 - Keep a **TODO.md** per app with sections Next / To check / Ideas / Done. He sends ideas and fixes mid-work while
   testing: queue them there so nothing is lost between sessions.
 - **Test every change** as far as the platform allows (the L2 file says how): unit tests for pure logic, Playwright
@@ -188,6 +191,9 @@ phone apps, the status table in `STANDARD.md` for work tools).
   before leaving the house).
 - **Before someone else gets an app, open it as a new user would** (learned 15/12/2026): an empty browser (private
   window), the first screen, then the first three clicks. Fix or name whatever is missing, cut off or unexplained.
+- **Something slow, downloaded or needing hardware** (a 67 MB model, a separation that takes minutes, a device) is
+  tested with a **stand-in** that answers the same way (the same messages, a 404 for a download), so the app's own
+  code is tested in seconds; the real thing goes to "check by hand" (learned on Part Coach, 18/12/2026).
 - Things only a real device can confirm (audio, microphone, lock screen, real Safari behaviour, a Tekla run) are named
   honestly as "please check on your phone / by hand / in Tekla".
 - **Every delivery ends with one line "Not checked / skipped:"** naming what was not tested, any shortcut taken and
@@ -213,6 +219,8 @@ Regularly check for **dead code, duplicate logic, unused components and unnecess
   same delivery if tests stay green.
 - **Moving code** (learned on Part Coach, 17/12/2026): first a test that describes today's behaviour and passes on the
   old code, then move without changing anything, then compare the results. Bugs found on the way are fixed and logged separately.
+  An odd behaviour that is not clearly a bug (a question for Tõnis): the test records it as it is, and it goes to TODO
+  *Ideas*, not changed in the move (18/12/2026).
   Code that calculates or edits: run many random steps (a fixed seed) through the old and the new code; the results must be equal.
   Compare old with old first: if that differs (a real clock, loading), repair the comparison before judging the new code.
 - **Check by machine** for names used but not defined (easy to miss when code moves) and for code swallowed by a `//`
