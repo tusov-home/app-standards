@@ -67,6 +67,10 @@ Opus plans and reviews; a Sonnet sub-agent implements when that is worth it. Dec
 - **The brief carries everything:** the sub-agent starts from zero and sees no chat, so give it the goal, files,
   steps, rules to follow (this skill, the L2 file, the app's CLAUDE.md) and the checks that prove it works.
 - **Review before delivery:** read the diff, run the tests again, fix or send back. Opus owns the result.
+- **Fresh eyes for high stakes** (from ECC's santa-method, 20/12/2026): engineering calculation logic and anything
+  that changes a Tekla model also get a reviewer sub-agent that never saw the plan. It gets only the rubric (the L2
+  rules, e.g. STANDARD.md §0 or the Tekla safety list), the diff and the tests, and reports findings; Opus decides.
+  One reviewer is enough.
 - Say it in one line when handing over ("Handing the build to Sonnet"). Tõnis can override either way.
 - In Claude Code the same split works with `/model sonnet` plus `/advisor opus`, or `opusplan` with plan mode.
 
@@ -196,6 +200,10 @@ phone apps, the status table in `STANDARD.md` for work tools).
   code is tested in seconds; the real thing goes to "check by hand" (learned on Part Coach, 18/12/2026).
 - Things only a real device can confirm (audio, microphone, lock screen, real Safari behaviour, a Tekla run) are named
   honestly as "please check on your phone / by hand / in Tekla".
+- **A rule a machine can check gets a check** (from ECC's hooks, 20/12/2026): a Claude Code hook in the repo's
+  `.claude/settings.json` (refuse, run a check, or remind once) plus the same check in the GitHub Action, because
+  hooks don't run in a claude.ai chat. The written rule stays as the reason. Examples: `check_private.py` (no project
+  data) and `.claude/hooks/hooks.py` in engineeringtools and tekla-macros.
 - **Every delivery ends with one line "Not checked / skipped:"** naming what was not tested, any shortcut taken and
   any risk he should know about ("none" is a fine answer).
 - **A deliberate shortcut gets a marker comment** where it sits: `// later: <what and when to revisit>` (or the
@@ -211,7 +219,9 @@ Regularly check for **dead code, duplicate logic, unused components and unnecess
 - **When:** at the end of every larger change, whenever a file passes ~400 lines, and before each MINOR/MAJOR version bump.
 - **What to look for:** functions, CSS classes, DOM ids and files nothing uses any more; the same logic in two places
   (move it to `lib/` or `shared/`); leftover flags, commented-out blocks and old migration paths that are no longer
-  reachable; abstractions with one caller; settings nobody can change.
+  reachable; abstractions with one caller; settings nobody can change; **swallowed errors**: an empty `catch`,
+  `.catch(() => {})` or an error turned into `null`, `[]` or a default, with no comment saying why that is safe (from
+  ECC's silent-failure-hunter, 20/12/2026). Near a save, delete or send, treat one as a bug until shown harmless (§5).
 - **How:** search for each export and selector before calling it unused (`grep -rn`); for work tools, let the build
   print a short list of unreferenced functions as a warning, never a build failure.
 - **Suggest, don't silently delete:** list the findings in a short "Cleanup suggestions" block (file, what, why it is
@@ -240,6 +250,9 @@ exactly what helps, then get sharp code out fast.
   wrong (the Tekla drawing check took 28 s, estimated "a few seconds").
 - **A failed fix gets more logging, not another guess:** add the values that would explain it and ask for one more run.
 - **Reproduce first:** turn the report into a failing test or Playwright check where possible, then fix until it passes.
+- **Click-path audit when the tests pass but the bug is real** (from ECC, 20/12/2026): for that button, list every
+  call its handler makes, in order, and ask: does a later call undo an earlier one, can an async answer arrive late
+  (§4), and is the final state what the button's label promises?
 - **A test that fails only sometimes is a finding, not bad luck** (learned 17/12/2026: one led to lost edits in Part
   Coach). Run it several times on the old and the new code, log what differs, and don't publish before the cause is known.
 - **Close the loop:** record what the run confirmed (README *Tested on*, TODO *To check by hand*, the right level of
