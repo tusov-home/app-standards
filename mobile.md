@@ -72,6 +72,13 @@ Delivery: commit and push to `main`, then check the "pages build and deployment"
 
 - **Targets:** at least **44 × 44 px** for anything tappable, **48 px** high for main buttons and bottom-bar items.
   A small-looking control is fine if its tap area is big enough (padding or an invisible `::after`). [auto]
+- **Two heights:** main rows (the readout or main action row, the play row, the tabs) **48 px**; every other button
+  **40 px** to the eye, tapped on 44 through an invisible `::after`. Set once as tokens (`--h-main`, `--h-btn`), so
+  a screen never mixes many sizes (Part Coach 3.2.8). [auto]
+- **Something you can tap must look tappable to the browser too.** Chrome on a phone moves a tap that lands near a
+  target onto the nearest element that listens for clicks (touch adjustment). A canvas or area that only handles
+  `pointerdown`/`pointerup` then loses taps near its edge to a clickable neighbour. Give it a `click` listener (it
+  may do nothing) and keep the neighbour 8 px away (Part Coach 3.2.9: the song map lost taps to the status line). [auto]
 - At least **8 px** between neighbouring targets, so a thumb does not hit the wrong one. [look]
 - **No hover-only information.** Tooltips are a laptop extra; on the phone the same information is visible or one
   tap away. [look]

@@ -198,6 +198,9 @@ phone apps, the status table in `STANDARD.md` for work tools).
 - **Something slow, downloaded or needing hardware** (a 67 MB model, a separation that takes minutes, a device) is
   tested with a **stand-in** that answers the same way (the same messages, a 404 for a download), so the app's own
   code is tested in seconds; the real thing goes to "check by hand" (learned on Part Coach, 18/12/2026).
+- **A test must not change what it measures** (learned on Part Coach, 20/12/2026): content a test adds to make room
+  (a long page to scroll, a stand-in object) goes where it does not move or redraw the thing being checked, and a
+  stand-in carries every field the real code reads. Twice a test's own spacer resized the graph it was touching.
 - Things only a real device can confirm (audio, microphone, lock screen, real Safari behaviour, a Tekla run) are named
   honestly as "please check on your phone / by hand / in Tekla".
 - **A rule a machine can check gets a check** (from ECC's hooks, 20/12/2026): a Claude Code hook in the repo's
