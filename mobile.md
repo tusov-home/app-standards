@@ -83,6 +83,10 @@ Delivery: commit and push to `main`, then check the "pages build and deployment"
   turned them off. One module, `js/ui/haptics.js`. [phone]
 - **The screen stays on** only while it is needed (a recipe open, a timer running), through the Wake Lock API, and is
   released when the page is hidden. [phone]
+- **Speeds come from the events' own times:** a flick or swipe measures its speed with `e.timeStamp` (when the finger
+  was there), never `performance.now()` in the handler (when the code got round to it). On a busy phone the touches wait
+  in a queue, and a quick flick then looks like a slow drag (Part Coach 3.1.14). Tests give each touch its time
+  (`timestamp` in CDP's `Input.dispatchTouchEvent`) and flick once while the page is busy. [auto]
 
 ## 3. Typing and quick entry
 
@@ -192,6 +196,9 @@ The general rules are in `how-i-build` §3b; on a phone they take this shape.
   back to the saved copy when offline or when the site answers with an error. A list of every app file
   (`APP_FILES`) is saved at install, so even a screen never opened before works offline; a unit test fails when a new
   JS file is missing from the list. [auto]
+- **Everything the service worker hands out says "ask again"** (`Cache-Control: no-cache` on the answer). Chrome also
+  keeps scripts in its own memory and trusts GitHub's 10 minutes: a reload in the same tab can then run an old file
+  without asking the worker, even right after an update (Part Coach 3.1.13). [auto]
 - **Installs to the home screen:** `manifest.webmanifest` with name, short name, 192 and 512 px icons (plus a
   maskable one), `display: standalone`, theme and background colours. Offer installing once, in Settings. [auto]
 - **Keeps its data:** call `navigator.storage.persist()` once there is data worth keeping. Backup to a file from the
@@ -310,6 +317,9 @@ subject (money, cooking, singing) is where its look comes from. A look Tõnis as
 - Playwright with the **Pixel 7** profile (touch, Android user agent) and a **1366 × 768 laptop** driven by keyboard.
 - Back: open a sheet, press Back (`page.go_back()`), the sheet closes and the page stays.
 - Update: a new version arrives on reload despite caching.
+- **Which file a page really ran:** let the test's copy of the file set a marker (`globalThis.testBuild = 'B'`) and read
+  that. `import()` from `page.evaluate` is no proof: it can load the file again by its own way. For "the next start"
+  after a new service worker took over, open a new page rather than reloading (Part Coach 3.1.13).
 - Two phones syncing through a fake Sheet, including a deletion and a change made on both.
 - **Saved reference screenshots** of each page (example data, fixed date) compared pixel by pixel; a difference
   fails the test until the new picture is looked at and accepted. [auto]
