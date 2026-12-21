@@ -205,6 +205,9 @@ phone apps, the status table in `STANDARD.md` for work tools).
   stand-in carries every field the real code reads. Twice a test's own spacer resized the graph it was touching.
 - **A test waits for a state, never a fixed time** (learned on Part Coach, 21/12/2026): "the app has started", "the
   banner shows", with a generous upper limit. A fixed 6 s wait failed 2 runs in 5 on a busy machine.
+- **A test can hang, not only fail** (learned on Part Coach, 21/12/2026: a stand-in missing a field sent the drawing
+  into an endless loop and cost 25 minutes). Run each single test with a time limit (`timeout`) and its output in a
+  file, so a hang shows where it stopped.
 - Things only a real device can confirm (audio, microphone, lock screen, real Safari behaviour, a Tekla run) are named
   honestly as "please check on your phone / by hand / in Tekla".
 - **A rule a machine can check gets a check** (from ECC's hooks, 20/12/2026): a Claude Code hook in the repo's
