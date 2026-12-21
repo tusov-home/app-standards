@@ -54,6 +54,8 @@ send. Behaviour and structure are shared; looks are free.
   exist at all → is it already in this codebase (`lib/`, `shared/`) → does the browser or .NET already do it
   (`<dialog>`, `<input type="date">`, `Intl.NumberFormat`, `structuredClone`) → only then the smallest code that works.
   Read the code it touches first, so the answer is based on the real flow.
+- **A question says what the app does today only after checking it in the code** (learned on Part Coach, 21/12/2026: an
+  option promised "tapping a line jumps there", but a tap showed the melody shape). Tõnis chooses by what the options say.
 - Settle early: who uses it (one person or shared), where the data lives, what is sensitive.
 
 ## 1b. Who does the work: Opus plans and reviews, Sonnet builds (chosen Dec 2026)
@@ -201,6 +203,8 @@ phone apps, the status table in `STANDARD.md` for work tools).
 - **A test must not change what it measures** (learned on Part Coach, 20/12/2026): content a test adds to make room
   (a long page to scroll, a stand-in object) goes where it does not move or redraw the thing being checked, and a
   stand-in carries every field the real code reads. Twice a test's own spacer resized the graph it was touching.
+- **A test waits for a state, never a fixed time** (learned on Part Coach, 21/12/2026): "the app has started", "the
+  banner shows", with a generous upper limit. A fixed 6 s wait failed 2 runs in 5 on a busy machine.
 - Things only a real device can confirm (audio, microphone, lock screen, real Safari behaviour, a Tekla run) are named
   honestly as "please check on your phone / by hand / in Tekla".
 - **A rule a machine can check gets a check** (from ECC's hooks, 20/12/2026): a Claude Code hook in the repo's
