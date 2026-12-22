@@ -28,6 +28,7 @@ on:
 env:
   PLAYWRIGHT: "1.63.0"        # the same version on every machine, so a new release never turns a test red by itself
   PYTHONDONTWRITEBYTECODE: "1"
+  PYTHONUNBUFFERED: "1"       # print at once: when a test hangs, the log shows where
   TZ: Europe/Berlin
 
 jobs:
@@ -98,7 +99,7 @@ jobs:
     name: "3 ${{ matrix.name }}"
     needs: quick
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 12          # the slowest group takes 4 minutes, so 12 means it hangs
     permissions: { contents: read }
     concurrency: { group: "full-${{ github.ref }}-${{ matrix.name }}", cancel-in-progress: true }   # a newer push starts again
     strategy:
