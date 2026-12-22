@@ -54,6 +54,9 @@ jobs:
         run: |
           pip install --quiet "playwright==$PLAYWRIGHT"
           python3 -m playwright install --with-deps --only-shell chromium
+          sudo apt-get install -y -qq fonts-roboto > /dev/null
+          mkdir -p ~/.config/fontconfig && cp app-standards/tests/phone-font.conf ~/.config/fontconfig/fonts.conf
+          fc-match system-ui
       - name: Quick tests of the app
         working-directory: app
         run: ${{ inputs.quick }}
