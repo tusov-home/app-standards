@@ -142,6 +142,9 @@ hint and empty text for each; keep the list in the README under *States and next
 - **Changing an existing behaviour keeps the old one as a setting** ("a default with a switch"); the old code path
   stays untouched. **Exception:** a check that makes data or a model *invalid* is one strict rule with no setting: an
   error that says how to correct it.
+- **Renamed or moved something? Search every text for the old name before delivery** (22/12/2026): Help, handbook,
+  hints, tooltips, error messages, reports, README and guides. A text that names a place that no longer exists sends
+  the user the wrong way, and tests do not see it. Old changelog entries keep the old name.
 
 ## 4. Architecture: modular from day one
 How the files are laid out depends on the platform: hosted phone apps use native ES modules with no build step
