@@ -39,7 +39,7 @@ docs/STYLE.md       looks and the app's own rules; docs/STATUS.md its status aga
 README.md, CHANGELOG.md, TODO.md, CLAUDE.md
 ```
 
-Delivery: commit and push to `main`, then check the "pages build and deployment" run and report green or red.
+Delivery: commit and push to `main`; GitHub tests and publishes it (§15).
 
 ## 1. Reach and layout
 
@@ -304,7 +304,8 @@ The general rules are in `how-i-build` §3b; on a phone they take this shape.
 - Budgeting and Kitchen are **public**. Code and rules are fine there; real data is not: tests and fixtures use
   made-up data only (no real amounts, account numbers, addresses, tenant or family names, family recipes). Sync keys
   and Sheet addresses live on the phones and in Apps Script properties, never in the repo or in backups. Screenshots
-  in the repo show example data only. [—]
+  in the repo show example data only. `tests/check_public.py` (in app-standards) finds addresses, accounts, phone
+  numbers, e-mail addresses and keys: run it before every push, because after the push it is on GitHub (§15). [auto]
 
 ## 13. What each app decides itself (`docs/STYLE.md`)
 
@@ -341,3 +342,25 @@ subject (money, cooking, singing) is where its look comes from. A look Tõnis as
 - No page errors in the console.
 - **Please check on your phone** (a test cannot): haptics, wake lock, share sheet, install prompt, the real keyboard,
   safe areas on a phone with a notch, TalkBack, Back on native dialogs, reminders.
+
+## 15. Publishing: quick tests first, all tests after (chosen 22/12/2026)
+
+Every push to `main` starts the app's `.github/workflows/publish.yml`, a short file that calls the one shared copy,
+`.github/workflows/publish-app.yml` in `tusov-home/app-standards`:
+
+| Step | What | Red means |
+|---|---|---|
+| 1 Quick tests | `check_public.py`, unit tests, the app starts and every page shows something | nothing was published |
+| 2 Publish | GitHub Pages, only the newest commit on `main` | the old version stays online |
+| 3 All other tests | side by side, each on its own machine | **it is live and something is broken:** fix it or roll back before anything else |
+
+- **Before every push, here:** `python3 ../app-standards/tests/check_public.py`, the unit tests and the tests of the
+  screens the change touches. The rest runs on GitHub.
+- **Saved data, sync, `sw.js`, `Code.gs` or a big change:** push to a branch named `try-…` first. All tests run there and
+  nothing is published. Green: the same commit goes to `main`, and the branch is deleted.
+- **After a push:** `gh run list -R <repo> --commit "$(git rev-parse HEAD)"`, then `gh run view <id> --json jobs`. Say
+  when steps 1 and 2 are green ("live"), and give the result of step 3 before the session ends.
+- **A step 3 test that fails only sometimes** is a finding (how-i-build §7c), never a reason to press "Re-run" and go on.
+- Pages setting of each app: *Settings → Pages → Source:* **GitHub Actions**. "Deploy from a branch" publishes
+  without waiting for any test; "None" takes the site down.
+- A change to `publish-app.yml` reaches every app: try it on a `try-…` branch of one app first.

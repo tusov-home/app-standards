@@ -78,8 +78,8 @@ Opus plans and reviews; a Sonnet sub-agent implements when that is worth it. Dec
 
 ## 2. His devices
 - **Phone: Android** (Chrome). **Laptop: Windows** (Chrome or Edge). For longer development and editing sessions he
-  works on the laptop and uses keyboard shortcuts a lot. **Work PC:** company Windows laptop, no install rights,
-  unsigned .exe tools blocked; project data never leaves it.
+  works on the laptop and uses keyboard shortcuts a lot. **Work PC:** project data never leaves it; what
+  it allows is in `STANDARD.md` §0 (a private repo).
 - Design and test for both: Android phone first for everyday use, Windows laptop with keyboard for heavier work.
   Other users (choir members, family) may have iPhones; `mobile.md` has the iPhone notes.
 - When giving him instructions for his own computer, assume Windows (File Explorer, PowerShell, `Ctrl` keys,
@@ -164,6 +164,8 @@ macros are one `.cs` file each (the Tekla skills). The principles are the same e
 
 ## 5. Privacy and safety defaults
 - **No secrets and no personal data in a repository.** Several repos are public. Keys live in Apps Script or on the device.
+  **Before every push to a public repo** run `tests/check_public.py` from app-standards in that repo (since
+  22/12/2026). What was pushed once stays in the git history, so a check after the push is too late.
 - **Sensitive data (money, health, work projects…) stays on the device by default.** If it must sync (e.g. two people
   sharing a budget), discuss the options (Google Sheet via Apps Script, a Dropbox file, a small database service) and
   their privacy trade-offs before building. Work project data never reaches his Claude account.

@@ -9,6 +9,7 @@ data, which field to type in, which bars sit at the bottom) and runs this file f
     python3 ../app-standards/tests/phone_checks.py tests/phone.config.json --only speed   # one part
 
 What it checks (rule numbers from mobile.md):
+  start    the app starts and every page shows something, without errors (the quick test before publishing, §14)
   static   viewport tag (§1), content security policy (§12), no confirm() (§4), APP_FILES complete (§7)
   phone    on every page (Pixel 7): tap targets ≥ 44 px (§2), text ≥ 12 px (§11), axe: no serious or
            critical findings (§9); the same inside the listed dialogs
@@ -201,6 +202,19 @@ def static_checks(app):
     listed = {s.lstrip("./") for s in re.findall(r"['\"]([^'\"]+)['\"]", block.group(1))} if block else set()
     missing = [f for f in js_files if f not in listed]
     check("static", "sw.js APP_FILES lists every JS file (offline from the first visit)", block and not missing, ", ".join(missing) or ("no APP_FILES" if not block else ""))
+
+
+def start_checks(app, browser, base, pixel):
+    """The quick test before publishing (publish-app.yml): a missing file or bracket stops the whole app, and no
+    unit test sees that. Opens every page once and looks for text, page errors and the error banner."""
+    ctx, page = app.new_page(browser, base, device=pixel)
+    banner = app.cfg.get("error_banner", "#error-banner")
+    for name in app.pages:
+        app.go(page, name)
+        text = page.locator("body").inner_text()
+        broken = page.locator(banner).count() and page.locator(banner).first.is_visible()
+        check("start", f"{name} shows something and no error", len(text) > 20 and not broken, text[:80])
+    ctx.close()
 
 
 def phone_checks(app, browser, base, pixel):
@@ -553,7 +567,7 @@ def main():
         with sync_playwright() as p:
             browser = p.chromium.launch()
             pixel = p.devices["Pixel 7"]
-            parts = (phone_checks, background_checks, width_checks, typing_checks, safety_checks, speed_checks)
+            parts = (start_checks, phone_checks, background_checks, width_checks, typing_checks, safety_checks, speed_checks)
             only = sys.argv[sys.argv.index("--only") + 1].split(",") if "--only" in sys.argv else None
             if only:  # e.g. --only speed  (while working on one part; the full run is the real check)
                 parts = [p for p in parts if p.__name__.replace("_checks", "") in only]

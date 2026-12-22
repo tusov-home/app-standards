@@ -1,0 +1,116 @@
+# Tests a phone app and publishes it on GitHub Pages (mobile.md §15). One copy for all apps: each app has a short
+# .github/workflows/publish.yml that calls this file with its own test commands.
+#
+#   1 Quick tests   private data, unit tests, does the app start: about 1 minute. Red = nothing is published.
+#   2 Publish       only from main, and only the newest commit.
+#   3 All tests     side by side, after publishing. Red = it is live but broken: fix it or roll back.
+#
+# A change here reaches every app with its next push: try it on a branch of one app first
+# (uses: …/publish-app.yml@<branch>), because a mistake here stops all publishing.
+name: Publish app
+
+on:
+  workflow_call:
+    inputs:
+      quick:
+        description: "Commands that must pass before publishing, run in the app's folder"
+        type: string
+        required: true
+      full:
+        description: 'All other tests, as JSON: [{"name": "phone checks", "run": "python3 …"}]; each runs on its own machine'
+        type: string
+        required: true
+      standards:
+        description: "Branch of app-standards to take the shared checks from"
+        type: string
+        default: main
+
+env:
+  PLAYWRIGHT: "1.63.0"        # the same version on every machine, so a new release never turns a test red by itself
+  PYTHONDONTWRITEBYTECODE: "1"
+  TZ: Europe/Berlin
+
+jobs:
+  quick:
+    name: 1 Quick tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions: { contents: read }
+    steps:
+      - &app
+        uses: actions/checkout@v7
+        with: { path: app, fetch-depth: 0, persist-credentials: false }
+      - &standards
+        uses: actions/checkout@v7
+        with: { repository: tusov-home/app-standards, ref: "${{ inputs.standards }}", path: app-standards, persist-credentials: false }
+      - name: Nothing private in the files
+        working-directory: app
+        run: python3 ../app-standards/tests/check_public.py
+      - &browser-cache
+        uses: actions/cache@v6
+        with: { path: ~/.cache/ms-playwright, key: "playwright-${{ env.PLAYWRIGHT }}" }
+      - &browser
+        name: Get the test browser
+        run: |
+          pip install --quiet "playwright==$PLAYWRIGHT"
+          python3 -m playwright install --with-deps --only-shell chromium
+      - name: Quick tests of the app
+        working-directory: app
+        run: ${{ inputs.quick }}
+
+  publish:
+    name: 2 Publish
+    needs: quick
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: read, pages: write, id-token: write }
+    concurrency: { group: publish, cancel-in-progress: false }     # one after the other
+    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
+    steps:
+      - name: Is this the newest commit?
+        id: now
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          newest=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          source=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)
+          if [ "$newest" != "$GITHUB_SHA" ]; then
+            echo "::notice::Not published: a newer commit is on main, its own run publishes it."
+          elif [ "$source" != workflow ]; then
+            echo "::warning::Not published by this run: Settings → Pages → Source is still 'Deploy from a branch', which publishes without waiting for the tests. Choose 'GitHub Actions'."
+          else
+            echo "go=yes" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v7
+        if: steps.now.outputs.go
+        with: { persist-credentials: false }
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.now.outputs.go
+        with: { path: . }
+      - uses: actions/deploy-pages@v5
+        id: deploy
+        if: steps.now.outputs.go
+
+  full:
+    name: "3 ${{ matrix.name }}"
+    needs: quick
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: { contents: read }
+    concurrency: { group: "full-${{ github.ref }}-${{ matrix.name }}", cancel-in-progress: true }   # a newer push starts again
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(inputs.full) }}
+    steps:
+      - *app
+      - *standards
+      - *browser-cache
+      - *browser
+      - name: ${{ matrix.name }}
+        working-directory: app
+        run: ${{ matrix.run }}
+      - name: Keep the pictures when it fails
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with: { name: "pictures ${{ matrix.name }}", path: "app/**/screenshots/", if-no-files-found: ignore, retention-days: 7 }

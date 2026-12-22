@@ -7,6 +7,8 @@ how-i-build/SKILL.md     level 1: values and workflow for everything (the claude
 phone-apps/SKILL.md      the account pointer skill to mobile.md (the account copy is identical)
 mobile.md                level 2: the phone app standard (Budgeting, Kitchen, household and choir apps); only here
 tests/phone_checks.py    the shared phone checks every phone app runs (mobile.md §14)
+tests/check_public.py    finds private data before a push; every public repo runs it (how-i-build §5, mobile.md §12)
+.github/workflows/publish-app.yml   tests and publishes a phone app; one copy for all apps (mobile.md §15)
 tests/vendor/axe.min.js  axe-core 4.14.1 (accessibility checker, MPL-2.0, see axe-LICENSE.txt)
 ```
 
@@ -29,7 +31,8 @@ bars), `skip_targets`, `axe_skip_rules` (only with a reason in a comment next to
 `speed`: `ready` (what must be on screen for the app to count as usable), `start_hash`, `interactions` (name, page,
 optional `before`, `steps`, `after`), `big_data` (steps that add two years of made-up data, usually
 `{"js_file": "tests/bigdata.js"}` then a reload), optional `cpu_slowdown` (4), `start_budget_ms` (1000),
-`switch_budget_ms` and `tap_budget_ms` (200). Run one part with `--only speed`.
+`switch_budget_ms` and `tap_budget_ms` (200). Run one part with `--only speed`; `--only start` is the quick test before
+publishing.
 
 ## The rule tree
 
@@ -56,4 +59,5 @@ never copies. Behaviour and structure are shared; looks are free.
 The account copies (`how-i-build`, `phone-apps`) are the only copies anywhere; there are no mirrors in other repos.
 Change a pointer skill only when the pointer itself changes (repo name, the few fallback rules in it).
 
-This repo is private: the skill mentions the work PC and how the tools are delivered.
+**This repo is public** (since 22/12/2026), so that the public apps can use its checks and its workflow. Nothing private
+goes in: no project, employer, household or member data. What the work PC allows is in `engineeringtools` (private).
