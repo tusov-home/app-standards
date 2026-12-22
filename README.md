@@ -3,9 +3,11 @@
 The root of the rules for every app and tool Tõnis builds, and the phone app standard.
 
 ```
-how-i-build/SKILL.md     level 1: values and workflow for everything (the claude.ai account skill is a copy of this)
-phone-apps/SKILL.md      the account pointer skill to mobile.md (the account copy is identical)
+how-i-build.md           level 1: values and workflow for everything; only here
 mobile.md                level 2: the phone app standard (Budgeting, Kitchen, household and choir apps); only here
+how-i-build/SKILL.md     the account pointer skill to how-i-build.md, with the few rules from the first minute
+phone-apps/SKILL.md      the account pointer skill to mobile.md (both account copies are identical to these files)
+tests/check_rules.py     keeps the pointer skills short and every "how-i-build §7" pointing at a real section
 tests/phone_checks.py    the shared phone checks every phone app runs (mobile.md §14)
 tests/slow_draw.py       runs an app's Playwright test with late drawing, to find checks that look too early (mobile.md §14)
 tests/check_public.py    finds private data before a push; every public repo runs it (how-i-build §5, mobile.md §12)
@@ -38,7 +40,7 @@ publishing.
 ## The rule tree
 
 ```
-L1  how-i-build                    this repo, how-i-build/SKILL.md
+L1  how-i-build                    this repo, how-i-build.md
  ├─ L2  phone apps                 this repo, mobile.md
  ├─ L2  desktop work tools         tusov-home/engineeringtools, docs/STANDARD.md
  └─ L2  Tekla macros               tusov-home/tekla-macros, .claude/skills/
@@ -52,13 +54,15 @@ never copies. Behaviour and structure are shared; looks are free.
 
 | Level | Edit | Then |
 |---|---|---|
-| L1 | `how-i-build/SKILL.md` here | send the same change as a skill card (`propose_skills`, edits against the account copy); Tõnis saves it |
+| L1 | `how-i-build.md` here | nothing: the `how-i-build` account skill only points here (since 22/12/2026) |
 | L2 phone | `mobile.md` here | nothing: the `phone-apps` account skill only points here |
 | L2 work tools, Tekla | the file in that repo | nothing |
 | L3 | the app's repo | nothing |
 
 The account copies (`how-i-build`, `phone-apps`) are the only copies anywhere; there are no mirrors in other repos.
-Change a pointer skill only when the pointer itself changes (repo name, the few fallback rules in it).
+Change a pointer skill only when the pointer itself changes (repo name, the few fallback rules in it); then Tõnis gets a
+skill card (`propose_skills`) with the same text. `python3 tests/check_rules.py ../kitchen …` checks the section references
+in other repos too.
 
 **This repo is public** (since 22/12/2026), so that the public apps can use its checks and its workflow. Nothing private
 goes in: no project, employer, household or member data. What the work PC allows is in `engineeringtools` (private).

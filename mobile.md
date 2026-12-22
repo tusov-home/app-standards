@@ -1,7 +1,7 @@
 # Mobile standard: phone apps (level 2)
 
 For every hosted app that people use mostly on a phone: **Budgeting**, **Kitchen**, and new household or choir apps.
-Level 2 under the `how-i-build` skill (values, workflow, keyboard, privacy, teaching): follow that first. Desktop work
+Level 2 under `how-i-build.md` next to this file (values, workflow, keyboard, privacy, teaching): follow that first. Desktop work
 tools follow `docs/STANDARD.md` in `tusov-home/engineeringtools` instead. The `phone-apps` account skill only points here.
 
 **Behaviour and structure are shared; looks are free.** Everything in this file is the same in every phone app, so

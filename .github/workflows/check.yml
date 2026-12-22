@@ -17,4 +17,5 @@ jobs:
         with: { fetch-depth: 0, persist-credentials: false }
       - run: python3 tests/check_public.py
       - run: python3 tests/test_check_public.py
+      - run: python3 tests/check_rules.py
       - run: python3 -m py_compile tests/phone_checks.py
