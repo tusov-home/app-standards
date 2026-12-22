@@ -246,6 +246,8 @@ phone apps, the status table in `STANDARD.md` for work tools).
   that did not exist, because the push had been refused).
 - **In a claude.ai cloud chat, ask once before the first push to `main`** (learned 14/12/2026: auto mode blocks it
   without his OK). Ask together with the first delivery; his "access to repo allowed" covers the rest of the session.
+  **Get write access before asking** (22/12/2026, Keys): `add_repo` with `access: "push"`. A public repo can be cloned without
+  it, so a missing right shows only when the push is refused, after his OK.
 
 ## 7b. Code hygiene (global rule, every app)
 Regularly check for **dead code, duplicate logic, unused components and unnecessary complexity**, and suggest cleanup.
