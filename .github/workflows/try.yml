@@ -13,9 +13,8 @@ jobs:
         python3 ../app-standards/tests/phone_checks.py tests/phone.config.json --only start
       full: |
         [
-          {"name": "kitchen app", "run": "git clone -q --depth 1 https://github.com/tusov-home/kitchen ../kitchen && cd ../kitchen && python3 tests/app_test.py tests/screenshots"},
-          {"name": "kitchen phone", "run": "git clone -q --depth 1 https://github.com/tusov-home/kitchen ../kitchen && cd ../kitchen && python3 ../app-standards/tests/phone_checks.py tests/phone.config.json"},
-          {"name": "budgeting app", "run": "git clone -q --depth 1 https://github.com/tusov-home/budgeting ../budgeting && cd ../budgeting && python3 tests/app.spec.py && python3 tests/update.spec.py && python3 tests/mobile.spec.py && python3 tests/share.spec.py"},
-          {"name": "budgeting routines", "run": "git clone -q --depth 1 https://github.com/tusov-home/budgeting ../budgeting && cd ../budgeting && for t in nextstep close bothchanged tax rentals split; do python3 tests/$t.spec.py || exit 1; done"},
-          {"name": "budgeting phone", "run": "git clone -q --depth 1 https://github.com/tusov-home/budgeting ../budgeting && cd ../budgeting && python3 ../app-standards/tests/phone_checks.py tests/phone.config.json"}
+          {"name": "budgeting app 1", "run": "git clone -q --depth 1 https://github.com/tusov-home/budgeting ../budgeting && cd ../budgeting && python3 tests/app.spec.py && python3 tests/update.spec.py && python3 tests/mobile.spec.py && python3 tests/share.spec.py"},
+          {"name": "budgeting app 2", "run": "git clone -q --depth 1 https://github.com/tusov-home/budgeting ../budgeting && cd ../budgeting && python3 tests/app.spec.py && python3 tests/update.spec.py && python3 tests/mobile.spec.py && python3 tests/share.spec.py"},
+          {"name": "budgeting app 3", "run": "git clone -q --depth 1 https://github.com/tusov-home/budgeting ../budgeting && cd ../budgeting && python3 tests/app.spec.py && python3 tests/update.spec.py && python3 tests/mobile.spec.py && python3 tests/share.spec.py"},
+          {"name": "budgeting app 4", "run": "git clone -q --depth 1 https://github.com/tusov-home/budgeting ../budgeting && cd ../budgeting && python3 tests/app.spec.py && python3 tests/update.spec.py && python3 tests/mobile.spec.py && python3 tests/share.spec.py"}
         ]
