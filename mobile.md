@@ -79,6 +79,9 @@ Delivery: commit and push to `main`, then check the "pages build and deployment"
   target onto the nearest element that listens for clicks (touch adjustment). A canvas or area that only handles
   `pointerdown`/`pointerup` then loses taps near its edge to a clickable neighbour. Give it a `click` listener (it
   may do nothing) and keep the neighbour 8 px away (Part Coach 3.2.9: the song map lost taps to the status line). [auto]
+- **A tap that closes a pop-up or menu does nothing else:** what lies behind it does not react (no play, no jump), and
+  the next tap works as usual. Remember on `pointerdown` (on `window`, with capture, before the pop-up closes itself)
+  that one was open, and ignore that press until the finger is up (Part Coach 3.2.40, `js/ui/graph-touch.js`). [auto]
 - At least **8 px** between neighbouring targets, so a thumb does not hit the wrong one. [look]
 - **No hover-only information.** Tooltips are a laptop extra; on the phone the same information is visible or one
   tap away. [look]

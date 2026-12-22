@@ -208,6 +208,11 @@ phone apps, the status table in `STANDARD.md` for work tools).
 - **A test can hang, not only fail** (learned on Part Coach, 21/12/2026: a stand-in missing a field sent the drawing
   into an endless loop and cost 25 minutes). Run each single test with a time limit (`timeout`) and its output in a
   file, so a hang shows where it stopped.
+- **A test presses like a finger** (learned on Part Coach, 21/12/2026): `page.click()` or `page.tap()`, not
+  `element.click()` through code. A click through code also works on something hidden, so a pop-up nobody could see
+  passed its test.
+- **A control that is moved or changed is checked in every mode of the app** (same bug: the pop-up worked in all three
+  tabs, but a style rule hid it while a take was open). List the modes first (README *States and next actions*, §3b).
 - Things only a real device can confirm (audio, microphone, lock screen, real Safari behaviour, a Tekla run) are named
   honestly as "please check on your phone / by hand / in Tekla".
 - **A rule a machine can check gets a check** (from ECC's hooks, 20/12/2026): a Claude Code hook in the repo's
