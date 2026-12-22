@@ -67,6 +67,10 @@ Delivery: commit and push to `main`; GitHub tests and publishes it (§15).
 - `theme-color` for light and dark, matching the page background, so Android's status bar blends in. [auto]
 - **Landscape and big screens:** nothing breaks when the phone is turned or on a tablet: no sideways scrolling,
   bars still reachable, dialogs fit (they may scroll). [auto: 915 × 412]
+- **A sideways layout turns the bars with the phone** (only if an app has one of its own; not a must): what is leftmost in
+  the upright bottom bar is lowest in the column on the right, and the header goes to the left edge. The order never
+  changes, so the thumb finds everything again. In CSS `flex-direction: column-reverse`, without order numbers of its own
+  (Part Coach 3.12.4, `css/fall.css`). [auto]
 
 ## 2. Touch
 
