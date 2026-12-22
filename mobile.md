@@ -206,6 +206,11 @@ The general rules are in `how-i-build` §3b; on a phone they take this shape.
   back to the saved copy when offline or when the site answers with an error. A list of every app file
   (`APP_FILES`) is saved at install, so even a screen never opened before works offline; a unit test fails when a new
   JS file is missing from the list. [auto]
+- **An app deletes only its own saved copies.** Saved copies (`caches`), `localStorage` and "clear site data" belong to
+  the web address, so all apps under `tusov-home.github.io` share them. Every cache name starts with the app's own
+  prefix (`kitchen-app-`, `household-budget-`), and clean-up (in `activate`, and in an update button) touches only
+  names with that prefix. Until 22/12/2026 Kitchen and Budgeting each removed the other's copy, and the other app then
+  did not open without internet. [auto]
 - **Everything the service worker hands out says "ask again"** (`Cache-Control: no-cache` on the answer). Chrome also
   keeps scripts in its own memory and trusts GitHub's 10 minutes: a reload in the same tab can then run an old file
   without asking the worker, even right after an update (Part Coach 3.1.13). [auto]

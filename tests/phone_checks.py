@@ -16,7 +16,7 @@ What it checks (rule numbers from mobile.md):
   widths   340 / 360 / 412 px in light and dark, landscape 915 × 412, text at 200 %: no sideways scrolling
   typing   focusing a text field: other bottom bars step aside, the field is on screen and not covered (§1)
   safety   a request to another site is blocked (§12), an unexpected error shows the banner (§4),
-           the app opens offline with its data (§7), no page errors
+           the app opens offline with its data (§7) and leaves other apps' saved copies alone (§7), no page errors
   speed    on a phone slowed down 4×: start until usable ≤ 1 s and no layout jumps (CLS < 0.1), every page
            shows within 200 ms, every listed tap answers within 200 ms (INP); again with 2 years of
            made-up data (the app's tests/bigdata.js)
@@ -378,6 +378,25 @@ def safety_checks(app, browser, base, pixel):
     check("safety", f"opens offline with its data ({off.get('text', '')!r})", off.get("text", "") in text and len(text) > 20)
     ctx.set_offline(False)
     errors[:] = [e for e in errors if "ERR_INTERNET_DISCONNECTED" not in e and "Failed to fetch" not in e]
+    ctx.close()
+    # Apps on one web address share the browser's saved copies: put one there under another app's name before
+    # the app's service worker starts for the first time, and see that it is still there afterwards.
+    ctx = browser.new_context()
+    for pattern in app.cfg.get("block", []):
+        ctx.route(pattern, lambda r: r.fulfill(status=200, body='{"ok":false,"error":"offline in tests"}'))
+    page = ctx.new_page()
+    page.goto(base + "manifest.webmanifest")  # the same address, without starting the app
+    page.evaluate("caches.open('another-app-v1').then((c) => c.put('/x', new Response('x')))")
+    page.goto(base)
+    state = ""
+    for _ in range(100):  # until the service worker has started (at most 20 s)
+        state = page.evaluate("navigator.serviceWorker.getRegistration().then((r) => (r && r.active ? r.active.state : ''))")
+        if state == "activated":
+            break
+        page.wait_for_timeout(200)
+    names = page.evaluate("caches.keys()")
+    check("safety", "leaves the saved copies of other apps on the same address alone",
+          state == "activated" and "another-app-v1" in names, f"service worker {state or 'missing'}, saved copies: {names}")
     ctx.close()
 
 
