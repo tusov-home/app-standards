@@ -209,6 +209,10 @@ phone apps, the status table in `STANDARD.md` for work tools).
   banner shows", with a generous upper limit. A fixed 6 s wait failed 2 runs in 5 on a busy machine.
 - **A check reports the value it judged** (learned on Part Coach, 22/12/2026): measure once, keep the value, judge and
   print that one. A microphone test measured twice, failed on the first value and could print a good second one.
+- **A file the app writes is opened with another program** (learned on Snip & sketch, 22/12/2026): a PDF, DXF or
+  Excel file can look right to the code that made it. Read it back once with an independent reader and measure
+  something known (a 1234 mm line in the PDF); the permanent test then checks the same value. The program it is
+  meant for (AutoCAD, a printer) goes to "check by hand".
 - **A test can hang, not only fail** (learned on Part Coach, 21/12/2026: a stand-in missing a field sent the drawing
   into an endless loop and cost 25 minutes). Run each single test with a time limit (`timeout`) and its output in a
   file, so a hang shows where it stopped.
