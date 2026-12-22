@@ -197,6 +197,9 @@ phone apps, the status table in `STANDARD.md` for work tools).
   before leaving the house).
 - **Before someone else gets an app, open it as a new user would** (learned 15/12/2026): an empty browser (private
   window), the first screen, then the first three clicks. Fix or name whatever is missing, cut off or unexplained.
+- **Before his real-life test, rehearse it** (learned on the STM solver, 22/12/2026): Claude does two or three complete
+  made-up jobs of the kind he will test, from the first input to the final output, and checks the results by another way.
+  Then he tests. It found a serious bug that hundreds of passing unit tests had missed, because they check single steps.
 - **Something slow, downloaded or needing hardware** (a 67 MB model, a separation that takes minutes, a device) is
   tested with a **stand-in** that answers the same way (the same messages, a 404 for a download), so the app's own
   code is tested in seconds; the real thing goes to "check by hand" (learned on Part Coach, 18/12/2026).
