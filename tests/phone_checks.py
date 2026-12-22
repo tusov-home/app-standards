@@ -21,6 +21,8 @@ What it checks (rule numbers from mobile.md):
   speed    on a phone slowed down 4×: start until usable ≤ 1 s and no layout jumps (CLS < 0.1), every page
            shows within 200 ms, every listed tap answers within 200 ms (INP); again with 2 years of
            made-up data (the app's tests/bigdata.js)
+An app without page addresses gives the steps to each page instead of "#hash". "known" in the config lists agreed gaps
+({"section: name of the check": "why"}): they are printed, not counted; one that passes again fails until it is taken out.
 Screenshots go to <app>/tests/screenshots/phone-*.png; a JSON summary to tests/screenshots/phone-checks.json.
 Exit code 0 only when every check passes.
 """
@@ -40,9 +42,16 @@ AXE = HERE / "vendor" / "axe.min.js"
 
 results = []   # (section, name, ok, detail)
 errors = []    # page errors / console errors seen during the run
+known = {}     # { "section: name": why } gaps the app has agreed to live with for now ("known" in its config)
 
 
 def check(section, name, ok, detail=""):
+    why = known.get(f"{section}: {name}")
+    if why and ok:  # solved: the exemption must go, or it hides the next break
+        ok, detail = False, "passes now: take it out of \"known\" in phone.config.json"
+    elif why:
+        print(f"  known [{section}] {name} — {why}")
+        return
     results.append((section, name, bool(ok), detail))
     print(("  ok   " if ok else "  FAIL ") + f"[{section}] {name}" + (f" — {detail}" if detail and not ok else ""))
 
@@ -128,7 +137,8 @@ class App:
         self.root = (self.config_path.parent / self.cfg.get("root", "..")).resolve()
         self.shots = self.root / "tests" / "screenshots"
         self.shots.mkdir(parents=True, exist_ok=True)
-        self.pages = self.cfg["pages"]          # { name: "#hash" }
+        self.pages = self.cfg["pages"]          # { name: "#hash" }, or { name: [steps] } without page addresses
+        known.update(self.cfg.get("known", {}))
         self.skip = self.cfg.get("skip_targets", [])
 
     def measure_js(self):
@@ -177,6 +187,10 @@ class App:
         page.wait_for_timeout(step.get("wait", 250))
 
     def go(self, page, name):
+        if isinstance(self.pages[name], list):  # an app without page addresses: the steps that lead there
+            for step in self.pages[name]:
+                self.run_step(page, step)
+            return
         page.evaluate(f"location.hash = {json.dumps(self.pages[name])}")
         page.wait_for_timeout(300)
 
@@ -200,7 +214,8 @@ def static_checks(app):
     sw = (app.root / "sw.js").read_text(encoding="utf-8")
     block = re.search(r"APP_FILES\s*=\s*\[([\s\S]*?)\]", sw)
     listed = {s.lstrip("./") for s in re.findall(r"['\"]([^'\"]+)['\"]", block.group(1))} if block else set()
-    missing = [f for f in js_files if f not in listed]
+    retired = app.cfg.get("retired", [])   # old files kept only for phones on an older version
+    missing = [f for f in js_files if f not in listed and f not in retired]
     check("static", "sw.js APP_FILES lists every JS file (offline from the first visit)", block and not missing, ", ".join(missing) or ("no APP_FILES" if not block else ""))
 
 
@@ -270,7 +285,8 @@ SCROLLED = """(scope) => {
 def background_checks(app, browser, base, pixel):
     """The page behind an open dialog or sheet must not scroll (§5). Uses the browser's own touch
     input, as made-up touch events never scroll anything."""
-    layers = [(f"dialog {d['name']}", d["page"], d["open"], d.get("scope", "dialog[open]")) for d in app.cfg.get("dialogs", [])]
+    layers = [(f"dialog {d['name']}", d["page"], d["open"], d.get("scope", "dialog[open]"))
+              for d in app.cfg.get("dialogs", []) if d.get("still", True)]  # "still": false = a small menu, the page may scroll
     layers += [(f"sheet {s['name']}", s["page"], s.get("open", []), s["scope"]) for s in app.cfg.get("sheets", [])]
     if not layers:
         return
@@ -289,7 +305,7 @@ def background_checks(app, browser, base, pixel):
 
     # First prove that the finger can scroll a page at all.
     app.go(page, next(iter(app.pages)))
-    drag_up(4, 500)
+    drag_up(*app.cfg.get("finger", [4, 500]))  # "finger": where the first page scrolls (not on a graph that keeps its touches)
     check("touch", "test finger scrolls an ordinary page", page.evaluate("window.scrollY") > 0)
     for label, name, steps, scope in layers:
         app.go(page, name)
@@ -367,6 +383,8 @@ def typing_checks(app, browser, base, pixel):
 
 def safety_checks(app, browser, base, pixel):
     ctx, page = app.new_page(browser, base, device=pixel)
+    # A stand-in answers for the other site, so only the policy can block it (not a computer without internet).
+    page.route("https://example.com/**", lambda r: r.fulfill(status=200, headers={"Access-Control-Allow-Origin": "*"}, body="x"))
     blocked = page.evaluate("fetch('https://example.com/x').then(() => false, () => true)")
     check("safety", "a request to another site is blocked (CSP)", blocked)
     sel = app.cfg.get("error_banner", "#error-banner")

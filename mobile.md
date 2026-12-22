@@ -328,7 +328,8 @@ subject (money, cooking, singing) is where its look comes from. A look Tõnis as
   **`tusov-home/app-standards/tests/phone_checks.py`**. Each app keeps only `tests/phone.config.json` (pages, made-up
   example data, dialogs, typing field, bottom bars) and runs, with app-standards cloned next to it:
   `python3 ../app-standards/tests/phone_checks.py tests/phone.config.json`. A new page, dialog or sheet goes into the
-  config the same day. Exemptions the checker knows: screen-reader-only text, links and inline buttons inside a
+  config the same day. An app without page addresses gives the steps to each page; an agreed gap goes under `known` with
+  its reason, and fails as soon as it is solved, until it is taken out (Part Coach, 22/12/2026). Exemptions the checker knows: screen-reader-only text, links and inline buttons inside a
   sentence (WCAG 2.5.8), a check box or file input measured by its label, a small control with a 44 px `::after`.
 - Playwright with the **Pixel 7** profile (touch, Android user agent) and a **1366 × 768 laptop** driven by keyboard.
 - **Anything new or moved on the screen is opened at 340, 360 and 412 px wide in the app's own tests:** a menu, a pop-up, a
