@@ -7,6 +7,7 @@ how-i-build/SKILL.md     level 1: values and workflow for everything (the claude
 phone-apps/SKILL.md      the account pointer skill to mobile.md (the account copy is identical)
 mobile.md                level 2: the phone app standard (Budgeting, Kitchen, household and choir apps); only here
 tests/phone_checks.py    the shared phone checks every phone app runs (mobile.md §14)
+tests/slow_draw.py       runs an app's Playwright test with late drawing, to find checks that look too early (mobile.md §14)
 tests/check_public.py    finds private data before a push; every public repo runs it (how-i-build §5, mobile.md §12)
 .github/workflows/publish-app.yml   tests and publishes a phone app; one copy for all apps (mobile.md §15)
 tests/vendor/axe.min.js  axe-core 4.14.1 (accessibility checker, MPL-2.0, see axe-LICENSE.txt)

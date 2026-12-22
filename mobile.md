@@ -340,6 +340,10 @@ subject (money, cooking, singing) is where its look comes from. A look Tõnis as
 - **Saved reference screenshots** of each page (example data, fixed date) compared pixel by pixel; a difference
   fails the test until the new picture is looked at and accepted. [auto]
 - No page errors in the console.
+- **Wait for the page, not for the address.** The address (`#month`) changes at once, the page is drawn a moment later;
+  a test that looks in between passes on a fast computer and fails now and then on GitHub. Wait for the new page's
+  heading. `tests/slow_draw.py` (app-standards) draws every page late on purpose, so such checks fail every time
+  (Budgeting, 22/12/2026: 2 of 211, and one real bug: an action that ran before its page was there). [auto]
 - **Please check on your phone** (a test cannot): haptics, wake lock, share sheet, install prompt, the real keyboard,
   safe areas on a phone with a notch, TalkBack, Back on native dialogs, reminders.
 
