@@ -124,6 +124,9 @@ Delivery: commit and push to `main`; GitHub tests and publishes it (§15).
 - **Something that appears is visible:** a panel, offer or error that opens is scrolled into view or placed next to
   what the user is looking at, never below the fold or under the keyboard. [auto]
 - **Buttons in a question say what happens:** *Delete recipe* / *Keep it*, never *Yes* / *No*. [look]
+- **A question that deletes for good is safe by default:** the focus starts on the button that keeps things, so Enter
+  never deletes, and in a list to choose from, items with the user's own edits start without a tick (Part Coach 3.3.0,
+  *Remove old songs?*). [auto]
 - **Saved means saved:** every change is stored at once; no Save button for normal edits. Sync state is visible but
   quiet (an icon or a word near the title), with the time of the last sync one tap away. [auto]
 - **When saving waits a moment** (to write quick edits once), copy the data and the id of its item at the moment of the

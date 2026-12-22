@@ -207,6 +207,8 @@ phone apps, the status table in `STANDARD.md` for work tools).
   position taken before the page changed. An old one hit a handle by luck, until the layout moved 7 px.
 - **A test waits for a state, never a fixed time** (learned on Part Coach, 21/12/2026): "the app has started", "the
   banner shows", with a generous upper limit. A fixed 6 s wait failed 2 runs in 5 on a busy machine.
+- **A check reports the value it judged** (learned on Part Coach, 22/12/2026): measure once, keep the value, judge and
+  print that one. A microphone test measured twice, failed on the first value and could print a good second one.
 - **A test can hang, not only fail** (learned on Part Coach, 21/12/2026: a stand-in missing a field sent the drawing
   into an endless loop and cost 25 minutes). Run each single test with a time limit (`timeout`) and its output in a
   file, so a hang shows where it stopped.
@@ -230,6 +232,8 @@ phone apps, the status table in `STANDARD.md` for work tools).
   shortcuts, files, privacy, credits.
 - **Another session may push at the same time** (learned 22/12/2026): `git fetch` before the commit. A refused push: read
   what came in, put your work on top (`git rebase`), test again, push. Never force.
+  **Make sure the push went through before waiting for its tests** (22/12/2026: 14 minutes spent waiting for a run
+  that did not exist, because the push had been refused).
 - **In a claude.ai cloud chat, ask once before the first push to `main`** (learned 14/12/2026: auto mode blocks it
   without his OK). Ask together with the first delivery; his "access to repo allowed" covers the rest of the session.
 
