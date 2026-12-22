@@ -287,6 +287,10 @@ The general rules are in `how-i-build` §3b; on a phone they take this shape.
 - **Never colour alone:** every status also has a word, a symbol or a number. Pairs that must look different also
   differ for red-green colour blindness. [look]
 - **Light and dark** both designed and tested; follow the phone's setting by default. [auto]
+- **A setting for dark or light** (if the app has one: *Same as this device*, *Dark*, *Light*): one small plain script in the
+  `<head>`, before the styles, decides and writes `<html data-theme="dark">`, so the first picture has the right colour. The
+  styles look only at `data-theme`, never at `prefers-color-scheme`, and dark stands inside `@media screen`, so paper stays
+  light. It also sets `theme-color`; drawings (canvas) paint themselves again (Part Coach 3.12.0, `js/theme.js`). [auto]
 - **Motion** helps the user follow where something went and is short (150–300 ms). With `prefers-reduced-motion`,
   swap movement for a fade or nothing. [auto]
 - **Words** follow how-i-build §3b (verbs on buttons, one name per thing, units). Here: each app keeps its
@@ -338,6 +342,10 @@ subject (money, cooking, singing) is where its look comes from. A look Tõnis as
 - **Anything new or moved on the screen is opened at 340, 360 and 412 px wide in the app's own tests:** a menu, a pop-up, a
   row of buttons; inside the screen, on one line, nothing cut off (Part Coach, 22/12/2026: a menu tested only at laptop
   width was cut off on every phone for four versions). [auto]
+- **A pop-up is whole and nothing lies on it,** at every size the app has a layout for, also sideways: for each slider, word
+  and button in it, `document.elementFromPoint` in its middle gives something inside the pop-up, and it does not end
+  below the pop-up's edge. A place inside the screen is not enough (Part Coach 3.11.2: the microphone lay on the volume,
+  and on a low screen the slider was cut off; `SEEN` in its `tests/test_fall.py`). [auto]
 - Back: open a sheet, press Back (`page.go_back()`), the sheet closes and the page stays.
 - Update: a new version arrives on reload despite caching.
 - **Which file a page really ran:** let the test's copy of the file set a marker (`globalThis.testBuild = 'B'`) and read
@@ -373,6 +381,11 @@ Every push to `main` starts the app's `.github/workflows/publish.yml`, a short f
 - **After a push:** `gh run list -R <repo> --commit "$(git rev-parse HEAD)"`, then `gh run view <id> --json jobs`. Say
   when steps 1 and 2 are green ("live"), and give the result of step 3 before the session ends.
 - **A step 3 test that fails only sometimes** is a finding (how-i-build §7c), never a reason to press "Re-run" and go on.
+- **"2 Publish" red with "No artifacts named github-pages":** GitHub did not see its own package yet (twice on
+  22/12/2026; since then the job waits 20 s first). If it still happens, start a new run: `gh workflow run publish.yml -R <repo> --ref main`. "Re-run" can never work here: it adds a second package to the same
+  run and stops with "Multiple artifacts".
+- **Stopped by the clock:** look at the log which step was running. The limits count for the tests alone (since 22/12/2026), so a
+  stopped test step hangs; a slow "Get the test browser" is GitHub's bad day, and only then "Re-run failed jobs" is right.
 - Pages setting of each app: *Settings → Pages → Source:* **GitHub Actions**. "Deploy from a branch" publishes
   without waiting for any test; "None" takes the site down.
 - A change to `publish-app.yml` reaches every app: try it on a `try-…` branch of one app first.

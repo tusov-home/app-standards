@@ -35,7 +35,7 @@ jobs:
   quick:
     name: 1 Quick tests
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 25          # with getting the browser, which can take 11 minutes on a slow day (22/12/2026); the tests have their own limit
     permissions: { contents: read }
     steps:
       - &app
@@ -59,6 +59,7 @@ jobs:
           mkdir -p ~/.config/fontconfig && cp app-standards/tests/phone-font.conf ~/.config/fontconfig/fonts.conf
           fc-match system-ui
       - name: Quick tests of the app
+        timeout-minutes: 5         # about 1 minute, so 5 means it hangs
         working-directory: app
         run: ${{ inputs.quick }}
 
@@ -91,6 +92,9 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         if: steps.now.outputs.go
         with: { path: . }
+      - name: Give GitHub a moment to see the package     # it looked half a second after storing it and found nothing, twice on 22/12/2026
+        if: steps.now.outputs.go
+        run: sleep 20
       - uses: actions/deploy-pages@v5
         id: deploy
         if: steps.now.outputs.go
@@ -99,7 +103,7 @@ jobs:
     name: "3 ${{ matrix.name }}"
     needs: quick
     runs-on: ubuntu-latest
-    timeout-minutes: 12          # the slowest group takes 4 minutes, so 12 means it hangs
+    timeout-minutes: 32          # with getting the browser; the tests have their own limit
     permissions: { contents: read }
     concurrency: { group: "full-${{ github.ref }}-${{ matrix.name }}", cancel-in-progress: true }   # a newer push starts again
     strategy:
@@ -112,6 +116,7 @@ jobs:
       - *browser-cache
       - *browser
       - name: ${{ matrix.name }}
+        timeout-minutes: 12        # the slowest group takes 5 minutes, so 12 means it hangs
         working-directory: app
         run: ${{ matrix.run }}
       - name: Keep the pictures when it fails
