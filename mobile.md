@@ -331,6 +331,9 @@ subject (money, cooking, singing) is where its look comes from. A look Tõnis as
   config the same day. Exemptions the checker knows: screen-reader-only text, links and inline buttons inside a
   sentence (WCAG 2.5.8), a check box or file input measured by its label, a small control with a 44 px `::after`.
 - Playwright with the **Pixel 7** profile (touch, Android user agent) and a **1366 × 768 laptop** driven by keyboard.
+- **Anything new or moved on the screen is opened at 340, 360 and 412 px wide in the app's own tests:** a menu, a pop-up, a
+  row of buttons; inside the screen, on one line, nothing cut off (Part Coach, 22/12/2026: a menu tested only at laptop
+  width was cut off on every phone for four versions). [auto]
 - Back: open a sheet, press Back (`page.go_back()`), the sheet closes and the page stays.
 - Update: a new version arrives on reload despite caching.
 - **Which file a page really ran:** let the test's copy of the file set a marker (`globalThis.testBuild = 'B'`) and read

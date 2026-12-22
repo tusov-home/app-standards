@@ -205,6 +205,8 @@ phone apps, the status table in `STANDARD.md` for work tools).
 - **A test must not change what it measures** (learned on Part Coach, 20/12/2026): content a test adds to make room
   (a long page to scroll, a stand-in object) goes where it does not move or redraw the thing being checked, and a
   stand-in carries every field the real code reads. Twice a test's own spacer resized the graph it was touching.
+- **A test measures where something is right before it touches it** (learned on Part Coach, 22/12/2026): never with a
+  position taken before the page changed. An old one hit a handle by luck, until the layout moved 7 px.
 - **A test waits for a state, never a fixed time** (learned on Part Coach, 21/12/2026): "the app has started", "the
   banner shows", with a generous upper limit. A fixed 6 s wait failed 2 runs in 5 on a busy machine.
 - **A test can hang, not only fail** (learned on Part Coach, 21/12/2026: a stand-in missing a field sent the drawing
@@ -228,6 +230,8 @@ phone apps, the status table in `STANDARD.md` for work tools).
 - Commit code, CHANGELOG, README and TODO together, and say exactly what changed and where it goes (which file to
   open or upload, or which run to check). Keep the README current: what the app is, how to use it, keyboard
   shortcuts, files, privacy, credits.
+- **Another session may push at the same time** (learned 22/12/2026): `git fetch` before the commit. A refused push: read
+  what came in, put your work on top (`git rebase`), test again, push. Never force.
 - **In a claude.ai cloud chat, ask once before the first push to `main`** (learned 14/12/2026: auto mode blocks it
   without his OK). Ask together with the first delivery; his "access to repo allowed" covers the rest of the session.
 
