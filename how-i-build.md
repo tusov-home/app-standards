@@ -54,6 +54,9 @@ Behaviour and structure are shared; looks are free.
   Read the code it touches first, so the answer is based on the real flow.
 - **A question says what the app does today only after checking it in the code** (learned on Part Coach, 21/12/2026: an
   option promised "tapping a line jumps there", but a tap showed the melody shape). Tõnis chooses by what the options say.
+- **A wish that can mean two pictures: sketch both, then ask** (learned on Part Coach, 23/12/2026: "like the other modules"
+  could mean the layout or the falling notes too). Rough versions in a throwaway copy of the app, a screenshot of each, and
+  he chooses by looking. He took the one that was not recommended, and words alone would not have shown the difference.
 - Settle early: who uses it (one person or shared), where the data lives, what is sensitive.
 
 ## 1b. Who does the work: Opus plans and reviews, Sonnet builds (chosen Dec 2026)
@@ -139,6 +142,8 @@ hint and empty text for each; keep the list in the README under *States and next
 - **Structure carries information:** borders, dividers, numbering and small labels appear only when they tell the
   user something; numbers (1, 2, 3) only for a real sequence.
 - **Things stay where the user put them:** no automatic view changes, zooms or jumps while he is drawing or editing.
+- **The button that starts a mode also ends it, in the same place** (Part Coach, 23/12/2026: Notes turns into Done, Time lyrics
+  into Stop, as Play turns into Pause). No second button elsewhere to look for, and its neighbours do not move.
 - **No secret gestures:** every double-click, drag, long-press or modifier key is named in a tooltip and in Help.
 - **Changing an existing behaviour keeps the old one as a setting** ("a default with a switch"); the old code path
   stays untouched. **Exception:** a check that makes data or a model *invalid* is one strict rule with no setting: an

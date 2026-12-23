@@ -70,7 +70,8 @@ Delivery: commit and push to `main`; GitHub tests and publishes it (§15).
 - **A sideways layout turns the bars with the phone** (only if an app has one of its own; not a must): what is leftmost in
   the upright bottom bar is lowest in the column on the right, and the header goes to the left edge. The order never
   changes, so the thumb finds everything again. In CSS `flex-direction: column-reverse`, without order numbers of its own
-  (Part Coach 3.12.4, `css/fall.css`). [auto]
+  (Part Coach 3.12.4, `css/fall.css`). When the picture itself is turned, **arrows on buttons turn with it:** there higher is to the
+  right and later is up, so ▲ becomes ▶ (one span around the arrow, turned in CSS; Part Coach 3.13.0). [auto]
 
 ## 2. Touch
 
@@ -127,6 +128,9 @@ Delivery: commit and push to `main`; GitHub tests and publishes it (§15).
   shows the web address, and its buttons say OK/Cancel instead of what happens. [auto: no `confirm(` in js/]
 - **Something that appears is visible:** a panel, offer or error that opens is scrolled into view or placed next to
   what the user is looking at, never below the fold or under the keyboard. [auto]
+- **Something that opens by itself moves no button and covers nothing in use:** it lies over a quiet part of the screen. A question
+  that came half a second after an edit made the graph lower, and the next tap hit the wrong piano key (Part Coach 3.15.0).
+  Test: the place of the buttons before and after is the same. [auto]
 - **Buttons in a question say what happens:** *Delete recipe* / *Keep it*, never *Yes* / *No*. [look]
 - **A question that deletes for good is safe by default:** the focus starts on the button that keeps things, so Enter
   never deletes, and in a list to choose from, items with the user's own edits start without a tick (Part Coach 3.3.0,
@@ -350,6 +354,9 @@ subject (money, cooking, singing) is where its look comes from. A look Tõnis as
   and button in it, `document.elementFromPoint` in its middle gives something inside the pop-up, and it does not end
   below the pop-up's edge. A place inside the screen is not enough (Part Coach 3.11.2: the microphone lay on the volume,
   and on a low screen the slider was cut off; `SEEN` in its `tests/test_fall.py`). [auto]
+- **Something that catches touches beyond what you see is tested on its neighbours too,** on the smallest screen as well: tap right
+  beside, above and below it. The words of a lyric line, easy to grab, also caught the taps on the piano keys under them; a test
+  that tapped one free key saw nothing (Part Coach 3.14.0). [auto]
 - Back: open a sheet, press Back (`page.go_back()`), the sheet closes and the page stays.
 - Update: a new version arrives on reload despite caching.
 - **Which file a page really ran:** let the test's copy of the file set a marker (`globalThis.testBuild = 'B'`) and read
