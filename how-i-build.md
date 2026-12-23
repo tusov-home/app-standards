@@ -70,7 +70,8 @@ Opus plans and reviews; a Sonnet sub-agent implements when that is worth it. Dec
 - **Fresh eyes for high stakes** (from ECC's santa-method, 20/12/2026): engineering calculation logic and anything
   that changes a Tekla model also get a reviewer sub-agent that never saw the plan. It gets only the rubric (the L2
   rules, e.g. STANDARD.md §0 or the Tekla safety list), the diff and the tests, and reports findings; Opus decides.
-  One reviewer is enough.
+  One reviewer is enough. If the fixes change the calculation or the model edits again, the same reviewer looks once more
+  at the fixes (learned on STM, 23/12/2026: the second look found two more faults).
 - Say it in one line when handing over ("Handing the build to Sonnet"). Tõnis can override either way.
 - In Claude Code the same split works with `/model sonnet` plus `/advisor opus`, or `opusplan` with plan mode.
 
