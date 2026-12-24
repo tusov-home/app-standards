@@ -330,6 +330,9 @@ A repo's `.claude/commands/wrap-up.md` adds only its own steps (its checks, its 
    (Next / To check / Ideas; delivered items in Done with their version), not only in the chat. Collect the
    `later:` markers too (`grep -rn "later:"`, skipping `node_modules` and build output) and make sure each has a line
    under *Ideas*.
+   **Keep "To check by hand" short** (24/12/2026: Part Coach had almost 80 open checks, so the important ones got lost):
+   show him the 5 most important ones, and suggest which old ones can go (used every day without a problem, changed
+   since, or now covered by a test). He decides; nothing leaves the list unasked.
 3. **Lessons and decisions, each on its level.** For every new rule, preference, trap or fact, ask top-down; the
    first yes wins:
    - Would it hold for **any app on any platform** (a value, a way of working with him)? → L1, this file.
@@ -342,6 +345,9 @@ A repo's `.claude/commands/wrap-up.md` adds only its own steps (its checks, its 
    Then three checks: **already written** somewhere? Don't repeat it. The **same rule now in two places** on one
    level (two apps, two platforms)? Suggest lifting it one level up and leaving a pointer in both. Something
    **written too high** (true for one app only)? Suggest moving it down.
+
+   And one question the other way (24/12/2026, the files only grew): **which rule can go?** One that is out of date, or
+   that a test or hook now checks by itself (then one short line with the reason stays, §7). Suggest it, never delete silently.
 4. **Stale lines:** versions, paths, file names, counts, "not built yet", status rows this session made wrong.
 5. **Cleanup to suggest:** dead code, duplicate logic, two docs saying the same thing (§7b).
 
@@ -350,6 +356,6 @@ A repo's `.claude/commands/wrap-up.md` adds only its own steps (its checks, its 
 | Lesson | Level | File | Why this level |
 |---|---|---|---|
 
-Small fixes (1, 2, 4): just do them, in one commit (`docs: wrap-up …`). New rules and their level (3) and cleanups
-(5): give a recommendation and let him choose.
+Small fixes (1, 2, 4): just do them, in one commit (`docs: wrap-up …`). New rules and their level, rules that can go (3), old hand
+checks (2) and cleanups (5): give a recommendation and let him choose.
 No session log or summary file: git history and CHANGELOGs are the log.
