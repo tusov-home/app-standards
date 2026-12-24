@@ -231,6 +231,8 @@ phone apps, the status table in `STANDARD.md` for work tools).
 - **A test presses like a finger** (learned on Part Coach, 21/12/2026): `page.click()` or `page.tap()`, not
   `element.click()` through code. A click through code also works on something hidden, so a pop-up nobody could see
   passed its test.
+- **A test looks at the screen, not at a flag** (learned on STM, 23/12/2026): it reads the text or the drawing he would see. The
+  code said "done", the test believed it, and the screen still said "calculating".
 - **A control that is moved or changed is checked in every mode of the app** (same bug: the pop-up worked in all three
   tabs, but a style rule hid it while a take was open). List the modes first (README *States and next actions*, §3b).
 - Things only a real device can confirm (audio, microphone, lock screen, real Safari behaviour, a Tekla run) are named
