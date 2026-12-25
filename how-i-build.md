@@ -54,6 +54,8 @@ Behaviour and structure are shared; looks are free.
   Read the code it touches first, so the answer is based on the real flow.
 - **A question says what the app does today only after checking it in the code** (learned on Part Coach, 21/12/2026: an
   option promised "tapping a line jumps there", but a tap showed the melody shape). Tõnis chooses by what the options say.
+- **A reported fault is one somebody can meet** (learned on STM, 25/12/2026: a check of the rules listed an "OK" button that no
+  user could ever see). Follow it from the code to the screen before it goes on a list; else say "found in the code only".
 - **A wish that can mean two pictures: sketch both, then ask** (learned on Part Coach, 23/12/2026: "like the other modules"
   could mean the layout or the falling notes too). Rough versions in a throwaway copy of the app, a screenshot of each, and
   he chooses by looking. He took the one that was not recommended, and words alone would not have shown the difference.
