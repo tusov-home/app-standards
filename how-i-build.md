@@ -353,7 +353,16 @@ A repo's `.claude/commands/wrap-up.md` adds only its own steps (its checks, its 
    And one question the other way (24/12/2026, the files only grew): **which rule can go?** One that is out of date, or
    that a test or hook now checks by itself (then one short line with the reason stays, §7). Suggest it, never delete silently.
 4. **Stale lines:** versions, paths, file names, counts, "not built yet", status rows this session made wrong.
-5. **Cleanup to suggest:** dead code, duplicate logic, two docs saying the same thing (§7b).
+5. **Tighten workflow, tests and code** (asked 25/12/2026: every session leaves the next one a little faster). Look at what this
+   session really cost, with the repo's own measurements, not guesses (§7c):
+   - **Workflow:** what was read but not needed, done twice or waited for? What did he have to correct or repeat?
+   - **Tests:** which was the slowest? Did one fail only sometimes? Which fault did they miss, so that he or a reviewer found it?
+   - **Code:** slower or bigger than before? Files that passed 400–600 lines, dead code, the same logic or text twice (§7b).
+
+   **At most 3 suggestions, the biggest saving first,** each in one line: what it costs now, what it would save, how much work it
+   is. Work that costs more than it saves is not a suggestion. Not chosen → one line under *Ideas*, and not suggested again unless
+   the numbers got worse. A chosen one is measured before and after. Never faster by dropping a check that protects data,
+   results or privacy (§5).
 
 **Reply** with what was updated, then the lessons as a short table so he sees the reasoning:
 
@@ -361,5 +370,5 @@ A repo's `.claude/commands/wrap-up.md` adds only its own steps (its checks, its 
 |---|---|---|---|
 
 Small fixes (1, 2, 4): just do them, in one commit (`docs: wrap-up …`). New rules and their level, rules that can go (3), old hand
-checks (2) and cleanups (5): give a recommendation and let him choose.
+checks (2) and what to tighten (5): give a recommendation and let him choose.
 No session log or summary file: git history and CHANGELOGs are the log.
