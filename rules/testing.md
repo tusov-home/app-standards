@@ -28,3 +28,5 @@ Part of level 1, `how-i-build.md` (one folder up): read it when a test is writte
   code said "done", the test believed it, and the screen still said "calculating".
 - **A control that is moved or changed is checked in every mode of the app** (same bug: the pop-up worked in all three
   tabs, but a style rule hid it while a take was open). List the modes first (README *States and next actions*, §3b).
+- **A comparison of old and new code proves itself with a planted fault** (learned on STM, 25/12/2026): after moving or rewriting code,
+  change one number in the new code on purpose. The comparison must find it; if not, it compares too little, or the old with the old.

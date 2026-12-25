@@ -86,7 +86,6 @@ Opus plans and reviews; a Sonnet sub-agent implements when that is worth it. Dec
   One reviewer is enough. If the fixes change the calculation or the model edits again, the same reviewer looks once more
   at the fixes (learned on STM, 23/12/2026: the second look found two more faults).
 - Say it in one line when handing over ("Handing the build to Sonnet"). Tõnis can override either way.
-- In Claude Code the same split works with `/model sonnet` plus `/advisor opus`, or `opusplan` with plan mode.
 
 ## 2. His devices
 - **Phone: Android** (Chrome). **Laptop: Windows** (Chrome or Edge). For longer development and editing sessions he
