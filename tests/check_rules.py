@@ -2,7 +2,7 @@
 """Keeps the rule tree usable:  python3 tests/check_rules.py [other repo folders, e.g. ../kitchen ../budgeting]
 
 1. The pointer skills stay short. A rule added to a pointer would need a skill card again and exist twice.
-2. Every file the pointers name in this repo exists, so a chat that follows them finds the rules.
+2. Every file the pointers and how-i-build.md name in this repo exists, so a chat that follows them finds the rules.
 3. Every "how-i-build §7b" and "mobile.md §15", here and in the folders given, is a section that exists.
 """
 import re
@@ -22,6 +22,10 @@ for name, most in LIMIT.items():
     for file in re.findall(r"`((?:tests/)?[\w-]+\.(?:md|py))`", text):
         if file not in ("CLAUDE.md", "README.md", "TODO.md", "SKILL.md") and not (ROOT / file).is_file():
             bad.append(f"{name} names {file}, which is not in this repo")
+
+for file in re.findall(r"`(rules/[\w-]+\.md)`", RULES["how-i-build"].read_text(encoding="utf-8")):
+    if not (ROOT / file).is_file():
+        bad.append(f"how-i-build.md names {file}, which is not in this repo")
 
 sections = {rule: set(re.findall(r"^## (\d+[a-z]?)\.", path.read_text(encoding="utf-8"), re.M)) for rule, path in RULES.items()}
 count = 0

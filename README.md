@@ -4,6 +4,7 @@ The root of the rules for every app and tool Tõnis builds, and the phone app st
 
 ```
 how-i-build.md           level 1: values and workflow for everything; only here
+rules/                   level 1, the parts read only when they apply: screens.md, testing.md, wrap-up.md
 mobile.md                level 2: the phone app standard (Budgeting, Kitchen, household and choir apps); only here
 how-i-build/SKILL.md     the account pointer skill to how-i-build.md, with the few rules from the first minute
 phone-apps/SKILL.md      the account pointer skill to mobile.md (both account copies are identical to these files)

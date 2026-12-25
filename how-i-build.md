@@ -23,6 +23,14 @@ L1  app-standards/how-i-build.md         values and workflow for everything (ski
 | A Tekla macro | the skills in `tusov-home/tekla-macros/.claude/skills/` (macro windows: guidance from STANDARD.md, look from Tekla's own dialogs) |
 | Any app | then its own `CLAUDE.md` and, for looks, its `docs/STYLE.md` |
 
+**What to read when** (25/12/2026: every session read everything, about 70,000 characters of rules). This file in full, always; then:
+
+| When | Read |
+|---|---|
+| Something on a screen changes (layout, buttons, words, keys, sketches) | `rules/screens.md` (§3, §3b, §3c) |
+| A test is written or changed | `rules/testing.md` (part of §7) |
+| Wrap-up | `rules/wrap-up.md` (§10) |
+
 **How the tree stays clean:**
 1. **Each rule lives at exactly one level:** the highest level where it is true. A new lesson: true for every app →
    here; for one platform → that L2 file; for one app → that app's repo.
@@ -40,7 +48,7 @@ Behaviour and structure are shared; looks are free.
 
 ## 1. Before building: ask, keep it simple
 - **Read first, then ask** (learned 16/12/2026: a skill loads only itself). Before the first question or any code,
-  read this file, the level 2 file and the app's `CLAUDE.md`, `README.md` and `TODO.md` in full; if an output is cut off, read the
+  read this file, the level 2 file (both with the parts their *What to read when* names for the task) and the app's `CLAUDE.md`, `README.md` and `TODO.md` in full; if an output is cut off, read the
   rest. Name them in one line ("Read: how-i-build.md, STANDARD.md, Gantt README, TODO"). Longer docs only when the task needs them.
 - For anything bigger than a small, clear change, ask 1–4 short clarifying questions first (use the question tool,
   recommended option first). He does not want things overcomplicated. If he leaves a question open, take the
@@ -89,55 +97,13 @@ Opus plans and reviews; a Sonnet sub-agent implements when that is worth it. Dec
 - When giving him instructions for his own computer, assume Windows (File Explorer, PowerShell, `Ctrl` keys,
   Windows paths).
 
-## 3. Keyboard shortcuts in every app
-Every app gets keyboard shortcuts for its frequent actions, wherever it makes sense.
-- **Conventions he already knows:** `Ctrl+Z` / `Ctrl+Y` (or `Ctrl+Shift+Z`) undo/redo, `Ctrl+S` save/export where
-  meaningful, `Enter` confirm, `Esc` close a dialog or cancel, `Delete` remove the selected item, arrow keys to move
-  or step, `Space` play/pause in media apps, `/` or `Ctrl+K` to search, `N` for new item, `?` to show the shortcut list.
-- Use `Ctrl` on Windows and also accept `Cmd` (`metaKey`) so a Mac would work too.
-- **Never fire shortcuts while the user is typing** in an input, textarea, select or contenteditable (except `Esc`,
-  and `Enter` to submit forms).
-- Don't take over browser-reserved combinations (`Ctrl+W`, `Ctrl+T`, `Ctrl+N`, `Ctrl+Tab`, `Ctrl+L`, `F5`).
-- Make them discoverable: show the shortcut in button tooltips (`title="Undo (Ctrl+Z)"`) and provide a `?` overlay
-  listing all shortcuts. Keep the full list in the README.
-- Put all shortcut handling in one module (`ui/shortcuts.js`) with a single table of key → action, so it is easy to
-  read and extend.
-- Everything reachable by keyboard: visible focus outlines, sensible tab order, dialogs that trap focus and close with `Esc`.
-- Test shortcuts in Playwright with `page.keyboard`.
+## 3. Keyboard shortcuts in every app → `rules/screens.md`
+Every app gets keyboard shortcuts for its frequent actions, never while the user is typing, shown in tooltips and with `?`.
 
-## 3b. Guiding the user (every app)
-A good app points to the next logical action; the user should never wonder "what now?" or "why can't I?" (Norman:
-signifiers, feedback, constraints; Nielsen's heuristics).
-1. **Highlight, don't jump.** Point to the next step without moving or opening anything by itself; the user decides.
-   An automatic step is fine only when the user chose it (kept as a setting).
-2. **One primary action per state.** At most one button carries the primary style, and it is the likely next step
-   (e.g. Generate → Assess; Save while there are unsaved changes). A small pure `nextAction(state)` in `lib/` decides
-   it and is unit tested.
-3. **Status hint with its key** when there is a clear next step: "3 failing · Shift+F to step through". Muted, no pop-up.
-4. **Empty states say what to do:** one line and one button, never a blank area ("Paste a snip (Ctrl+V)", "Add your
-   first song (N)").
-5. **Disabled means explained:** the tooltip says why and what unlocks it, or keep it enabled and answer with a toast
-   naming the missing step.
-6. **Every refusal or error names the way out** in one sentence; never only "Error" or "Invalid". Errors say what
-   happened, don't apologise and don't blame ("Couldn't save…", not "You failed to…").
-   - **Words:** buttons say what happens as verb + object ("Save changes", "Discard changes"), never "Submit", "OK"
-     or "Yes/No" on a question; a dialog's question and its buttons make sense read alone. **One action, one name,
-     everywhere:** the toast uses the button's word ("Publish" → "Published"). **One word for one thing**, kept in a
-     vocabulary list (where it lives: the L2 file says). Name things by what the user does, not by how the code
-     works. Short, plain sentences (B1 English).
-7. **Show where you are** in multi-step work (a quiet step strip: done ✓, current in accent); lock nothing that could work.
-8. **Recognise, don't recall:** recent files, units next to numbers, current mode visible, shortcuts in tooltips and menus.
-9. **Prevent before warning:** limits, pick lists, snapping; ask "are you sure?" only where undo cannot help.
-Before building a screen, list its states (empty, editing, done, error, unsaved, read-only) with the primary action,
-hint and empty text for each; keep the list in the README under *States and next actions*.
+## 3b. Guiding the user → `rules/screens.md`
+The app points to the next step, one primary button per state; every refusal names the way out; buttons say verb + object.
 
-## 3c. Symbols and clickable sketches (every app, learned 11/12/2026)
-- **Greek letters and maths symbols never sit inside `text-transform: uppercase`**: it turns η into H, α into Α, σ into Σ.
-  Wrap them in a span with `text-transform: none` (and a test that the heading text still contains them).
-- **Clickable SVG sketches:** only transparent hit areas take clicks (`svg * { pointer-events: none }`, `.hit { pointer-events: all }`),
-  otherwise a drawn line or label on top swallows the click. Each clickable part is `role="button" tabindex="0"` with a
-  `<title>` saying what a click does; Enter and Space choose; hover (dashed outline) must look different from the chosen
-  state (tint). Use one listener per sketch (event delegation), since the sketch is redrawn on every change.
+## 3c. Symbols and clickable sketches → `rules/screens.md`
 
 ## 3d. Less is more, and changes keep the old way (every app, lifted from the work tools 13/12/2026)
 - **Less is more:** short labels, plain words, no decorative noise (he removed ☐ boxes and ▲▼ arrows from Gantt).
@@ -211,32 +177,8 @@ phone apps, the status table in `STANDARD.md` for work tools).
 - **Before his real-life test, rehearse it** (learned on the STM solver, 22/12/2026): Claude does two or three complete
   made-up jobs of the kind he will test, from the first input to the final output, and checks the results by another way.
   Then he tests. It found a serious bug that hundreds of passing unit tests had missed, because they check single steps.
-- **Something slow, downloaded or needing hardware** (a 67 MB model, a separation that takes minutes, a device) is
-  tested with a **stand-in** that answers the same way (the same messages, a 404 for a download), so the app's own
-  code is tested in seconds; the real thing goes to "check by hand" (learned on Part Coach, 18/12/2026).
-- **A test must not change what it measures** (learned on Part Coach, 20/12/2026): content a test adds to make room
-  (a long page to scroll, a stand-in object) goes where it does not move or redraw the thing being checked, and a
-  stand-in carries every field the real code reads. Twice a test's own spacer resized the graph it was touching.
-- **A test measures where something is right before it touches it** (learned on Part Coach, 22/12/2026): never with a
-  position taken before the page changed. An old one hit a handle by luck, until the layout moved 7 px.
-- **A test waits for a state, never a fixed time** (learned on Part Coach, 21/12/2026): "the app has started", "the
-  banner shows", with a generous upper limit. A fixed 6 s wait failed 2 runs in 5 on a busy machine.
-- **A check reports the value it judged** (learned on Part Coach, 22/12/2026): measure once, keep the value, judge and
-  print that one. A microphone test measured twice, failed on the first value and could print a good second one.
-- **A file the app writes is opened with another program** (learned on Snip & sketch, 22/12/2026): a PDF, DXF or
-  Excel file can look right to the code that made it. Read it back once with an independent reader and measure
-  something known (a 1234 mm line in the PDF); the permanent test then checks the same value. The program it is
-  meant for (AutoCAD, a printer) goes to "check by hand".
-- **A test can hang, not only fail** (learned on Part Coach, 21/12/2026: a stand-in missing a field sent the drawing
-  into an endless loop and cost 25 minutes). Run each single test with a time limit (`timeout`) and its output in a
-  file, so a hang shows where it stopped.
-- **A test presses like a finger** (learned on Part Coach, 21/12/2026): `page.click()` or `page.tap()`, not
-  `element.click()` through code. A click through code also works on something hidden, so a pop-up nobody could see
-  passed its test.
-- **A test looks at the screen, not at a flag** (learned on STM, 23/12/2026): it reads the text or the drawing he would see. The
-  code said "done", the test believed it, and the screen still said "calculating".
-- **A control that is moved or changed is checked in every mode of the app** (same bug: the pop-up worked in all three
-  tabs, but a style rule hid it while a take was open). List the modes first (README *States and next actions*, §3b).
+- **Writing or changing a test?** Read `rules/testing.md` first: how a test can lie (waits, flags instead of the screen, a click
+  no finger can do), stand-ins, hangs. Each rule there comes from a fault that a green test had missed.
 - Things only a real device can confirm (audio, microphone, lock screen, real Safari behaviour, a Tekla run) are named
   honestly as "please check on your phone / by hand / in Tekla".
 - **A rule a machine can check gets a check** (from ECC's hooks, 20/12/2026): a Claude Code hook in the repo's
@@ -324,51 +266,5 @@ off for quick look-only changes (Kitchen's quick design mode).
 - **Sessions about 90 minutes,** one feature or one batch per session. When a session passes that, say so once and
   offer the wrap-up (§10).
 
-## 10. Wrap-up: every lesson on its level
-When he says "wrap up" or runs `/wrap-up`, or at the end of a session that passed about 90 minutes. A short check,
-not a report: change only what makes the next session better. "Nothing to update" is a fine result, said in one line.
-A repo's `.claude/commands/wrap-up.md` adds only its own steps (its checks, its files) to this one.
-
-1. **Unfinished work:** anything built but not committed, pushed or delivered? Finish it or name it.
-2. **Open items:** every request, bug, idea and "check by hand" step from the session is in the app's `TODO.md`
-   (Next / To check / Ideas; delivered items in Done with their version), not only in the chat. Collect the
-   `later:` markers too (`grep -rn "later:"`, skipping `node_modules` and build output) and make sure each has a line
-   under *Ideas*.
-   **Keep "To check by hand" short** (24/12/2026: Part Coach had almost 80 open checks, so the important ones got lost):
-   show him the 5 most important ones, and suggest which old ones can go (used every day without a problem, changed
-   since, or now covered by a test). He decides; nothing leaves the list unasked.
-3. **Lessons and decisions, each on its level.** For every new rule, preference, trap or fact, ask top-down; the
-   first yes wins:
-   - Would it hold for **any app on any platform** (a value, a way of working with him)? → L1, this file.
-   - For **every app of one platform**? → L2: `mobile.md`, `STANDARD.md` or a Tekla skill.
-   - Only for **this app**? → L3, by kind: how to work on it → `CLAUDE.md`; looks → `docs/STYLE.md`; a gap in the
-     platform standard closed → `docs/STATUS.md` (or the status table); a trap that cost time → the repo's traps
-     or lessons section; how to use it → `README.md`.
-   - Only **this session's work**? → not a rule: `TODO.md`, or nothing.
-
-   Then three checks: **already written** somewhere? Don't repeat it. The **same rule now in two places** on one
-   level (two apps, two platforms)? Suggest lifting it one level up and leaving a pointer in both. Something
-   **written too high** (true for one app only)? Suggest moving it down.
-
-   And one question the other way (24/12/2026, the files only grew): **which rule can go?** One that is out of date, or
-   that a test or hook now checks by itself (then one short line with the reason stays, §7). Suggest it, never delete silently.
-4. **Stale lines:** versions, paths, file names, counts, "not built yet", status rows this session made wrong.
-5. **Tighten workflow, tests and code** (asked 25/12/2026: every session leaves the next one a little faster). Look at what this
-   session really cost, with the repo's own measurements, not guesses (§7c):
-   - **Workflow:** what was read but not needed, done twice or waited for? What did he have to correct or repeat?
-   - **Tests:** which was the slowest? Did one fail only sometimes? Which fault did they miss, so that he or a reviewer found it?
-   - **Code:** slower or bigger than before? Files that passed 400–600 lines, dead code, the same logic or text twice (§7b).
-
-   **At most 3 suggestions, the biggest saving first,** each in one line: what it costs now, what it would save, how much work it
-   is. Work that costs more than it saves is not a suggestion. Not chosen → one line under *Ideas*, and not suggested again unless
-   the numbers got worse. A chosen one is measured before and after. Never faster by dropping a check that protects data,
-   results or privacy (§5).
-
-**Reply** with what was updated, then the lessons as a short table so he sees the reasoning:
-
-| Lesson | Level | File | Why this level |
-|---|---|---|---|
-
-Small fixes (1, 2, 4): just do them, in one commit (`docs: wrap-up …`). New rules and their level, rules that can go (3), old hand
-checks (2) and what to tighten (5): give a recommendation and let him choose.
-No session log or summary file: git history and CHANGELOGs are the log.
+## 10. Wrap-up → `rules/wrap-up.md`
+When he says "wrap up" or runs `/wrap-up`, or at the end of a session that passed about 90 minutes: read that file and follow it.
