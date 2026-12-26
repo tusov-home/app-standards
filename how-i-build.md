@@ -220,7 +220,8 @@ Regularly check for **dead code, duplicate logic, unused components and unnecess
   Code that calculates or edits: run many random steps (a fixed seed) through the old and the new code; the results must be equal.
   Compare old with old first: if that differs (a real clock, loading), repair the comparison before judging the new code.
 - **Check by machine** for names used but not defined (easy to miss when code moves) and for code swallowed by a `//`
-  comment: two Part Coach checks never ran because of that. Example: `tests/check_code.py` in the Part Coach repo.
+  comment: two Part Coach checks never ran because of that. The shared linter `tests/lint.py` (app-standards README, *Lint*) finds
+  both, and hidden errors, unused names, storage outside its module and files over 600 lines. Old findings are recorded, new ones fail.
 - Every cleanup keeps old data files loading, runs the full unit and UI tests, and is logged in CHANGELOG.md as "Cleanup".
 - Ideas that are bigger than a quick tidy go into TODO.md under *Ideas*.
 

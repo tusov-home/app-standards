@@ -10,6 +10,7 @@ how-i-build/SKILL.md     the account pointer skill to how-i-build.md, with the f
 phone-apps/SKILL.md      the account pointer skill to mobile.md (both account copies are identical to these files)
 tests/check_rules.py     keeps the pointer skills short and every "how-i-build §7" pointing at a real section
 tests/phone_checks.py    the shared phone checks every phone app runs (mobile.md §14)
+tests/lint.py            reads the code for mistakes without running it: the level 1 lint rules, in tests/lint/ (see Lint)
 tests/slow_draw.py       runs an app's Playwright test with late drawing, to find checks that look too early (mobile.md §14)
 tests/check_public.py    finds private data before a push; every public repo runs it (how-i-build §5, mobile.md §12)
 .github/workflows/publish-app.yml   tests and publishes a phone app; one copy for all apps (mobile.md §15)
@@ -37,6 +38,32 @@ optional `before`, `steps`, `after`), `big_data` (steps that add two years of ma
 `{"js_file": "tests/bigdata.js"}` then a reload), optional `cpu_slowdown` (4), `start_budget_ms` (1000),
 `switch_budget_ms` and `tap_budget_ms` (200). Run one part with `--only speed`; `--only start` is the quick test before
 publishing.
+
+## Lint
+
+One linter for every app: `tests/lint.py` reads the code without running it (ESLint for JavaScript, Ruff for Python scripts). From
+the app's folder, with this repo cloned next to it:
+
+```
+python3 ../app-standards/tests/lint.py            fails on anything new
+python3 ../app-standards/tests/lint.py --list     also shows what is already recorded
+python3 ../app-standards/tests/lint.py --record   records today's findings; look at the diff before the commit
+```
+
+| Rule | Why |
+|---|---|
+| Undefined names, syntax errors, code that can never run: **always fail** | the app stops, or a part never works |
+| Hidden error: an empty `catch` or `.catch(() => {})` without a comment on that line saying why it is safe | how-i-build §5 |
+| Device storage outside the storage files; the page used inside `lib/` | how-i-build §4 |
+| Unused names, the same key twice, code behind a `//`, files over 600 lines | how-i-build §7b |
+| `alert()`, `confirm()`, `prompt()` | the app's own dialog says what happens |
+
+**Old findings do not block:** `--record` writes how many each file has into the app's `tests/lint.known.json`. One more fails. It
+counts, so one solved and one new in the same file and rule cancel out: run `--record` after a cleanup.
+**Each app** says in `tests/lint.json` which files it has; the names are at the top of `lint.py`. Only facts about the app go there,
+no rules. A rule for one platform goes into a level 2 file next to `lint/level1.mjs` (none yet); Tekla macros keep
+`check_macros.py`, because ESLint cannot read C#.
+**An exception in one place:** `// eslint-disable-next-line <rule> -- <reason>`. One that is no longer needed fails.
 
 ## The rule tree
 

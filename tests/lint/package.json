@@ -1,0 +1,9 @@
+{
+  "name": "app-standards-lint",
+  "private": true,
+  "description": "The tools lint.py uses, in fixed versions. Installed by lint.py itself.",
+  "dependencies": {
+    "eslint": "10.17.0",
+    "globals": "17.15.1"
+  }
+}
