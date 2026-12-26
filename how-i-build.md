@@ -152,7 +152,8 @@ macros are one `.cs` file each (the Tekla skills). The principles are the same e
   empty `catch`, could cost Part Coach members their edits): stop, keep the old data and say why.
 - **"Could not read" never looks like "empty", and a failed save never like "saved"** (learned on Part Coach, 26/12/2026: after a
   read error a share file with 1 of 3 songs said "Saved"). A reader that fails gives an error, not an empty list; a save tells its
-  caller whether it worked, and only then comes the "Saved", "Sent" or "Loaded".
+  caller whether it worked, and only then comes the "Saved", "Sent" or "Loaded". **And the caller uses that answer** (Budgeting,
+  26/12/2026: the storage said "not saved", nobody listened, and changes were gone after a restart).
 - **Lean never cuts these:** checking input from outside (files, pasted text, server replies), protection against data
   loss (saving, old files still loading), privacy, and keyboard access.
 

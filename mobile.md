@@ -391,6 +391,7 @@ Every push to `main` starts the app's `.github/workflows/publish.yml`, a short f
 - **Saved data, sync, `sw.js`, `Code.gs` or a big change:** push to the branch `try-next` first
   (`git push --force origin HEAD:try-next`). All tests run there and nothing is published. Green: the same commit goes
   to `main`. Always this one branch, overwritten each time: a claude.ai session cannot delete branches on GitHub.
+  Other finished `try-…` branches: `tidy-branches.yml` (app-standards) deletes them where a repo calls it.
 - **After a push:** `gh run list -R <repo> --commit "$(git rev-parse HEAD)"`, then `gh run view <id> --json jobs`. Say
   when steps 1 and 2 are green ("live"), and give the result of step 3 before the session ends.
 - **A step 3 test that fails only sometimes** is a finding (how-i-build §7c), never a reason to press "Re-run" and go on.

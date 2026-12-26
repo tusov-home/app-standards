@@ -32,3 +32,8 @@ Part of level 1, `how-i-build.md` (one folder up): read it when a test is writte
   change one number in the new code on purpose. The comparison must find it; if not, it compares too little, or the old with the old.
 - **A test for a fix fails on the old code first** (learned on Part Coach, 26/12/2026: two new tests passed there too; one tapped beside
   the graph, one broke the wrong step). Run it on a copy with the old code: only a red one there proves the green one here.
+- **An old test turns red after a fix? First look at the screen: who is right?** (learned on Budgeting, 26/12/2026: a test expected
+  "Copied" in a browser that was not allowed to copy, so it protected the bug.) Change the test only when the app is right, and
+  let it check the real result (what is on the clipboard), not the message.
+- **Before a push, search the tests for the words and names you changed** (`grep -rn "Copied" tests`) and run those too (Budgeting,
+  26/12/2026: one missed test cost an extra round of 5 minutes on GitHub).

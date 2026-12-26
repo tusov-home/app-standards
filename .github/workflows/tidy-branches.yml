@@ -1,0 +1,28 @@
+# Deletes finished try-… branches: every commit of such a branch is already in main, so nothing is lost. A branch with work
+# that is not in main stays. One copy for all repos; each has a short workflow that calls it, because a claude.ai session
+# cannot delete branches on GitHub (mobile.md §15).
+name: Tidy try branches
+
+on:
+  workflow_call: {}
+
+jobs:
+  tidy:
+    name: Delete finished try- branches
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: { contents: write }
+    env: { GH_TOKEN: "${{ github.token }}", REPO: "${{ github.repository }}" }
+    steps:
+      - run: |
+          gh api --paginate "repos/$REPO/git/matching-refs/heads/try-" --jq '.[].ref' > refs.txt
+          while read -r ref; do
+            name=${ref#refs/heads/}
+            ahead=$(gh api "repos/$REPO/compare/main...$name" --jq .ahead_by)
+            if [ "$ahead" = 0 ]; then
+              gh api -X DELETE "repos/$REPO/git/$ref"
+              echo "deleted  $name"
+            else
+              echo "kept     $name ($ahead commits are not in main)"
+            fi
+          done < refs.txt
