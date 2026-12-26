@@ -77,7 +77,7 @@ L1  how-i-build                    this repo, how-i-build.md
 ```
 
 Each rule lives at one level (the highest where it is true); lower levels only add or narrow; each level points up and
-never copies. Behaviour and structure are shared; looks are free.
+never copies. Behaviour, structure and a clean, light look (how-i-build §3e) are shared; colours, fonts and mood are free.
 
 ## Changing a rule
 

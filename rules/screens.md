@@ -38,7 +38,7 @@ signifiers, feedback, constraints; Nielsen's heuristics).
      everywhere:** the toast uses the button's word ("Publish" → "Published"). **One word for one thing**, kept in a
      vocabulary list (where it lives: the L2 file says). Name things by what the user does, not by how the code
      works. Short, plain sentences (B1 English).
-7. **Show where you are** in multi-step work (a quiet step strip: done ✓, current in accent); lock nothing that could work.
+7. **Show where you are** in multi-step work (a quiet step strip: done ✓, current in full ink, §3e); lock nothing that could work.
 8. **Recognise, don't recall:** recent files, units next to numbers, current mode visible, shortcuts in tooltips and menus.
 9. **Prevent before warning:** limits, pick lists, snapping; ask "are you sure?" only where undo cannot help.
 Before building a screen, list its states (empty, editing, done, error, unsaved, read-only) with the primary action,
@@ -51,3 +51,30 @@ hint and empty text for each; keep the list in the README under *States and next
   otherwise a drawn line or label on top swallows the click. Each clickable part is `role="button" tabindex="0"` with a
   `<title>` saying what a click does; Enter and Space choose; hover (dashed outline) must look different from the chosen
   state (tint). Use one listener per sketch (event delegation), since the sketch is redrawn on every change.
+
+## 3e. Clean and light (every app, chosen 26/12/2026)
+Part Coach is the example (its `docs/STYLE.md`, *Buttons* and *Windows*). Each app keeps its own colours, fonts and mood; this restraint
+is shared. A new screen starts with text and space only. A line, box, fill or colour comes in when it tells the user something that
+space, order and words do not.
+
+| Not this (the ready-made look) | But this |
+|---|---|
+| **A coloured stripe on the left edge** of a chosen row, card, note or message | Chosen: a soft fill over the whole row, same corners all round, text in full ink. Status: a symbol, word or number in the status colour |
+| A frame around every button and field | A soft fill (about 8 % of the text colour); the one main action is solid |
+| A card or box around every group, boxes in boxes | A heading and space; a thin neutral line only between rows of one list |
+| Small CAPITAL labels above headings | A normal small heading, muted |
+| Shadows and gradients for depth | Flat. A shadow only on what really floats: a menu, a window |
+| The accent colour in several places | A button in the accent colour means one thing: **the next step** (§3b). Chosen and on are neutral |
+| A pill or badge around every value | Plain text, right-aligned, muted when it says "none" |
+
+- **Chosen never competes with the next step** (STM, 26/12/2026: *Select*, the snap buttons and the current step were as blue as *Generate*, so the
+  next step was unclear). A chosen tool, tab or step and a switch that is on get a neutral fill or line and full ink; the accent fill is left for the one next
+  step. Test: look at the screen with half-closed eyes; one thing stands out, and it is what to do now. An app may keep the accent for "on" where one big
+  button leads anyway (Part Coach: Play). Selected objects in a drawing keep the accent, because they lie among lines, not among buttons.
+- **Chosen, pointed at and focused look different:** hover is a weaker fill than chosen, keyboard focus keeps its outline. Chosen is also
+  in the code (`aria-current`, `aria-selected` or `aria-pressed`), and it moves nothing: no thicker frame or bolder text that shifts the row.
+- **Lines that carry data stay:** a beam's edge, a bar's start in Gantt, a table's grid, a neutral line between two panes. The test: remove it.
+  Does the user lose information? Then it stays.
+- **Light never means hard to see:** contrast, tap sizes and "never colour alone" from the level 2 file still count.
+- **Existing screens** follow when they are touched for another reason, one part at a time. A look Tõnis asks for always wins.
+- **Look before delivery:** a screenshot in light and dark, and the question from §7: which decoration could go?

@@ -27,7 +27,7 @@ L1  app-standards/how-i-build.md         values and workflow for everything (ski
 
 | When | Read |
 |---|---|
-| Something on a screen changes (layout, buttons, words, keys, sketches) | `rules/screens.md` (§3, §3b, §3c) |
+| Something on a screen changes (layout, buttons, words, keys, sketches) | `rules/screens.md` (§3, §3b, §3c, §3e) |
 | A test is written or changed | `rules/testing.md` (part of §7) |
 | Wrap-up | `rules/wrap-up.md` (§10) |
 
@@ -44,7 +44,7 @@ L1  app-standards/how-i-build.md         values and workflow for everything (ski
 **Changing a rule** (any level): edit the file in its repo and commit. Nothing to send, the next chat reads it. Only when
 a pointer skill itself changes (`how-i-build/SKILL.md`: the way here, or one of its few first-minute rules) does Tõnis
 get a skill card with the same text. New rules go here, never into the pointer: `tests/check_rules.py` keeps it short.
-Behaviour and structure are shared; looks are free.
+Behaviour, structure and a clean, light look (§3e) are shared; colours, fonts and mood are free.
 
 ## 1. Before building: ask, keep it simple
 - **Read first, then ask** (learned 16/12/2026: a skill loads only itself). Before the first question or any code,
@@ -118,6 +118,9 @@ The app points to the next step, one primary button per state; every refusal nam
 - **Renamed or moved something? Search every text for the old name before delivery** (22/12/2026): Help, handbook,
   hints, tooltips, error messages, reports, README and guides. A text that names a place that no longer exists sends
   the user the wrong way, and tests do not see it. Old changelog entries keep the old name.
+
+## 3e. Clean and light → `rules/screens.md`
+Space and words first; no ready-made decoration: no coloured left stripe on a chosen row or card, no frame around every button, no box in a box.
 
 ## 4. Architecture: modular from day one
 How the files are laid out depends on the platform: hosted phone apps use native ES modules with no build step
