@@ -8,8 +8,10 @@
 ESLint reads the JavaScript (rules: lint/level1.mjs), Ruff the Python scripts. The first run downloads both (needs Node and
 internet). Each app keeps two files:
     tests/lint.json         its files: js, pages (.html with a module script), scripts (plain, not modules), workers,
-                            storage (may touch the device storage), globals (names from other scripts), python
+                            storage (may touch the device storage), globals (names from other scripts), python,
+                            joined: [{"files": […], "globals": […]}] files the build joins into one script (Gantt)
     tests/lint.known.json   how many findings of each rule each file had when they were recorded. More than that fails.
+A repo without a tests/ folder (engineeringtools) keeps both files in its main folder.
 Undefined names and syntax errors are never recorded: they always fail.
 """
 import collections
@@ -20,12 +22,13 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent / "lint"
-CONFIG, KNOWN = Path("tests/lint.json"), Path("tests/lint.known.json")
+CONFIG = Path("tests/lint.json") if Path("tests").is_dir() else Path("lint.json")
+KNOWN = CONFIG.with_name("lint.known.json")
 WINDOWS = sys.platform == "win32"
 RUFF = "0.16.9"
 RUFF_HOME = HERE / "node_modules" / f"ruff-{RUFF}"
 RUFF_RULES = "E9,F,E722,S110"  # syntax, undefined and unused names, bare except, an error that is dropped
-DEFAULTS = {"js": ["js/**/*.js"], "pages": [], "scripts": [], "workers": [], "storage": [], "globals": [], "python": ["tests"]}
+DEFAULTS = {"js": ["js/**/*.js"], "pages": [], "scripts": [], "workers": [], "storage": [], "globals": [], "python": ["tests"], "joined": []}
 ALWAYS = {"syntax", "no-undef", "no-const-assign", "no-import-assign", "no-func-assign", "no-dupe-args", "no-unreachable",
           "F821", "F822", "F823"}
 
@@ -54,16 +57,39 @@ def install():
             stop("Could not install Ruff", result)
 
 
-def javascript(app):
-    """[(file, line, rule, message)] from ESLint."""
-    command = ["node", str(HERE / "node_modules/eslint/bin/eslint.js"), "--config", str(HERE / "level1.mjs"), "--format", "json",
-               *app["js"], *app["pages"], *app["workers"]]
-    result = run(command, env={**os.environ, "LINT_APP": json.dumps(app)})
+def eslint(app, arguments, **more):
+    command = ["node", str(HERE / "node_modules/eslint/bin/eslint.js"), "--config", str(HERE / "level1.mjs"), "--format", "json", *arguments]
+    env = {**os.environ, "LINT_APP": json.dumps(app), **more.pop("env", {})}
+    result = run(command, env=env, **more)
     if result.returncode not in (0, 1):  # 2 = ESLint itself could not run
         stop("ESLint could not run", result)
+    return json.loads(result.stdout)
+
+
+def javascript(app):
+    """[(file, line, rule, message)] from ESLint."""
     root = Path.cwd().resolve()
-    return [(Path(f["filePath"]).resolve().relative_to(root).as_posix(), m.get("line", 0), m["ruleId"] or "syntax", m["message"])
-            for f in json.loads(result.stdout) for m in f["messages"]]
+    out = [(Path(f["filePath"]).resolve().relative_to(root).as_posix(), m.get("line", 0), m["ruleId"] or "syntax", m["message"])
+           for f in eslint(app, [*app["js"], *app["pages"], *app["workers"]]) for m in f["messages"]]
+    for group in app["joined"]:
+        out += joined(app, group)
+    return out
+
+
+def joined(app, group):
+    """Names in files that share one scope: checked in the joined text, reported with their own file and line."""
+    lines, where = [], []
+    for pattern in group["files"]:
+        found = sorted(Path().glob(pattern))
+        if not found:
+            sys.exit(f"{CONFIG}: no file matches {pattern}")
+        for path in found:
+            text = path.read_text(encoding="utf-8").splitlines()
+            lines += text
+            where += [(path.as_posix(), i) for i in range(1, len(text) + 1)]
+    names = {**app, "globals": app["globals"] + group.get("globals", [])}
+    found = eslint(names, ["--stdin", "--stdin-filename", "joined.js"], input="\n".join(lines), env={"LINT_JOINED": "1"})
+    return [(*where[min(m.get("line", 1), len(where)) - 1], m["ruleId"] or "syntax", m["message"]) for f in found for m in f["messages"]]
 
 
 def python(app):
@@ -113,17 +139,17 @@ def main(argv):
     if unknown:
         sys.exit(f"Unknown option {' '.join(sorted(unknown))}. Use --list or --record.")
     if not CONFIG.is_file():
-        sys.exit("No tests/lint.json here. Run this from the app's folder; what goes in it: app-standards README, Lint.")
+        sys.exit(f"No {CONFIG} here. Run this from the app's folder; what goes in it: app-standards README, Lint.")
     settings = json.loads(CONFIG.read_text(encoding="utf-8"))
     wrong = set(settings) - set(DEFAULTS)
     if wrong:
-        sys.exit(f"tests/lint.json: unknown name {', '.join(sorted(wrong))}. Known: {', '.join(DEFAULTS)}.")
+        sys.exit(f"{CONFIG}: unknown name {', '.join(sorted(wrong))}. Known: {', '.join(DEFAULTS)}.")
     app = {**DEFAULTS, **settings}
     install()
     findings = javascript(app) + python(app)
     if "--record" in argv:
         record(findings)
-        print("  recorded in tests/lint.known.json")
+        print(f"  recorded in {KNOWN.as_posix()}")
     known = json.loads(KNOWN.read_text(encoding="utf-8")) if KNOWN.is_file() else {}
     new, recorded, solved = compare(findings, known)
     if "--list" in argv:

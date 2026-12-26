@@ -92,6 +92,33 @@ with tempfile.TemporaryDirectory() as home:
     code, out = lint(app)
     check("an undefined name fails even after --record", code == 1 and "[no-undef]" in out, out)
 
+    # files joined into one script share their names; a repo without tests/ keeps its settings in the main folder
+    app = new_app(Path(home) / "scripts")
+    (app / "tests/lint.json").write_text(json.dumps({"scripts": ["js/lib/sum.js"], "storage": ["js/storage.js"]}), encoding="utf-8")
+    (app / "js/lib/sum.js").write_text("window.STM = window.STM || {};\nwindow.STM.add = (a, b) => a + b;\n", encoding="utf-8")
+    (app / "index.html").unlink()
+    (app / "js/errors.js").unlink()
+    code, out = lint(app)
+    check("a plain script in lib/ may put its functions on window", code == 0, out)
+    add(app, "js/lib/sum.js", "window.document.title = 'x';\n")
+    code, out = lint(app)
+    check("but may not touch the page through it", code == 1 and "[no-restricted-properties]" in out, out)
+
+    app = Path(home) / "joined"
+    (app / "src").mkdir(parents=True)
+    settings = {"js": ["src/*.js"], "python": [], "joined": [{"files": ["src/*.js"], "globals": ["Engine"]}]}
+    (app / "lint.json").write_text(json.dumps(settings), encoding="utf-8")
+    (app / "src/a.js").write_text("const twice = (x) => 2 * x;\n", encoding="utf-8")
+    (app / "src/b.js").write_text("return Engine.run(twice(2));\n", encoding="utf-8")
+    code, out = lint(app)
+    check("joined files know each other's names", code == 0, out)
+    add(app, "src/b.js", "// one\nmissing();\n")
+    code, out = lint(app)
+    check("a missing name in joined files has its own file and line", code == 1 and "src/b.js:3 " in out and "[no-undef]" in out, out)
+    (app / "src/b.js").write_text("const twice = 1;\nreturn Engine.run(twice);\n", encoding="utf-8")
+    code, out = lint(app)
+    check("the same name twice in joined files is a syntax error", code == 1 and "src/b.js:1 " in out and "[syntax]" in out, out)
+
     app = new_app(Path(home) / "typo")
     (app / "tests/lint.json").write_text('{"storrage": []}', encoding="utf-8")
     code, out = lint(app)

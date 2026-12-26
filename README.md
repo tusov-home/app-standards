@@ -61,7 +61,7 @@ python3 ../app-standards/tests/lint.py --record   records today's findings; look
 **Old findings do not block:** `--record` writes how many each file has into the app's `tests/lint.known.json`. One more fails. It
 counts, so one solved and one new in the same file and rule cancel out: run `--record` after a cleanup.
 **Each app** says in `tests/lint.json` which files it has; the names are at the top of `lint.py`. Only facts about the app go there,
-no rules. A rule for one platform goes into a level 2 file next to `lint/level1.mjs` (none yet); Tekla macros keep
+no rules. Files that a build joins into one script (Gantt) go under `joined`: their names are checked together. A rule for one platform goes into a level 2 file next to `lint/level1.mjs` (none yet); Tekla macros keep
 `check_macros.py`, because ESLint cannot read C#.
 **An exception in one place:** `// eslint-disable-next-line <rule> -- <reason>`. One that is no longer needed fails.
 
