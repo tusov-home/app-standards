@@ -30,3 +30,5 @@ Part of level 1, `how-i-build.md` (one folder up): read it when a test is writte
   tabs, but a style rule hid it while a take was open). List the modes first (README *States and next actions*, §3b).
 - **A comparison of old and new code proves itself with a planted fault** (learned on STM, 25/12/2026): after moving or rewriting code,
   change one number in the new code on purpose. The comparison must find it; if not, it compares too little, or the old with the old.
+- **A test for a fix fails on the old code first** (learned on Part Coach, 26/12/2026: two new tests passed there too; one tapped beside
+  the graph, one broke the wrong step). Run it on a copy with the old code: only a red one there proves the green one here.

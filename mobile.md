@@ -87,6 +87,8 @@ Delivery: commit and push to `main`; GitHub tests and publishes it (§15).
 - **A tap that closes a pop-up or menu does nothing else:** what lies behind it does not react (no play, no jump), and
   the next tap works as usual. Remember on `pointerdown` (on `window`, with capture, before the pop-up closes itself)
   that one was open, and ignore that press until the finger is up (Part Coach 3.2.40, `js/ui/graph-touch.js`). [auto]
+- **A press that stops a movement does nothing else:** a finger that catches a flick holds it still; a tap then starts nothing, and
+  what was playing before plays on when the finger is gone (Part Coach 3.16.3, `catchGlide()` in `js/ui/flick.js`). [auto]
 - At least **8 px** between neighbouring targets, so a thumb does not hit the wrong one. [look]
 - **No hover-only information.** Tooltips are a laptop extra; on the phone the same information is visible or one
   tap away. [look]
