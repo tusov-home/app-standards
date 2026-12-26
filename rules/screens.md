@@ -38,7 +38,8 @@ signifiers, feedback, constraints; Nielsen's heuristics).
      everywhere:** the toast uses the button's word ("Publish" → "Published"). **One word for one thing**, kept in a
      vocabulary list (where it lives: the L2 file says). Name things by what the user does, not by how the code
      works. Short, plain sentences (B1 English).
-7. **Show where you are** in multi-step work (a quiet step strip: done ✓, current in full ink, §3e); lock nothing that could work.
+7. **Show where you are** in multi-step work (a quiet step strip: done ✓, current in full ink, §3e); every step can always be opened.
+   A step may change only its own objects (his choice, STM 1.136); a refused change says which step does it.
 8. **Recognise, don't recall:** recent files, units next to numbers, current mode visible, shortcuts in tooltips and menus.
 9. **Prevent before warning:** limits, pick lists, snapping; ask "are you sure?" only where undo cannot help.
 Before building a screen, list its states (empty, editing, done, error, unsaved, read-only) with the primary action,

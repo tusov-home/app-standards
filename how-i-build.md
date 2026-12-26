@@ -64,12 +64,11 @@ Behaviour, structure and a clean, light look (§3e) are shared; colours, fonts a
   option promised "tapping a line jumps there", but a tap showed the melody shape). Tõnis chooses by what the options say.
 - **A reported fault is one somebody can meet** (learned on STM, 25/12/2026: a check of the rules listed an "OK" button that no
   user could ever see). Follow it from the code to the screen before it goes on a list; else say "found in the code only".
-- **A wish that can mean two pictures: sketch both, then ask** (learned on Part Coach, 23/12/2026: "like the other modules"
-  could mean the layout or the falling notes too). Rough versions in a throwaway copy of the app, a screenshot of each, and
-  he chooses by looking. He took the one that was not recommended, and words alone would not have shown the difference.
-- **Explain with a picture first, then agree, then build** (learned on STM, 26/12/2026: "without visuals it's incredibly difficult for me
-  to grasp your thought process"). For how something works, or a choice between solutions: a simple sketch with real numbers and few
-  words, before any code. When he says "wait", stop building and find the solution together.
+- **Show it before you build it: picture, agree, then build** (Part Coach, 23/12/2026; STM, 26/12/2026: "without visuals it's incredibly
+  difficult for me to grasp your thought process"). For how something works, or a choice between solutions: a simple sketch with real
+  numbers and few words. For a wish that can mean two layouts: a rough version of each in a throwaway copy of the app, a screenshot
+  of both, and he chooses by looking (he took the one that was not recommended). When he says "wait", stop building and find the
+  solution together.
 - Settle early: who uses it (one person or shared), where the data lives, what is sensitive.
 
 ## 1b. Who does the work: Opus plans and reviews, Sonnet builds (chosen Dec 2026)
@@ -203,6 +202,8 @@ phone apps, the status table in `STANDARD.md` for work tools).
   shortcuts, files, privacy, credits.
 - **Another session may push at the same time** (learned 22/12/2026): `git fetch` before the commit. A refused push: read
   what came in, put your work on top (`git rebase`), test again, push. Never force.
+  **Choose the version number last** (STM, 26/12/2026: the same number was taken twice): fetch, take in what is new, then number, full
+  test, fetch once more, commit and push at once. Something new came in during the test: next free number, test again.
   **Make sure the push went through before waiting for its tests** (22/12/2026: 14 minutes spent waiting for a run
   that did not exist, because the push had been refused).
 - **In a claude.ai cloud chat, ask once before the first push to `main`** (learned 14/12/2026: auto mode blocks it
