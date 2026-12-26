@@ -67,6 +67,9 @@ Behaviour, structure and a clean, light look (§3e) are shared; colours, fonts a
 - **A wish that can mean two pictures: sketch both, then ask** (learned on Part Coach, 23/12/2026: "like the other modules"
   could mean the layout or the falling notes too). Rough versions in a throwaway copy of the app, a screenshot of each, and
   he chooses by looking. He took the one that was not recommended, and words alone would not have shown the difference.
+- **Explain with a picture first, then agree, then build** (learned on STM, 26/12/2026: "without visuals it's incredibly difficult for me
+  to grasp your thought process"). For how something works, or a choice between solutions: a simple sketch with real numbers and few
+  words, before any code. When he says "wait", stop building and find the solution together.
 - Settle early: who uses it (one person or shared), where the data lives, what is sensitive.
 
 ## 1b. Who does the work: Opus plans and reviews, Sonnet builds (chosen Dec 2026)
