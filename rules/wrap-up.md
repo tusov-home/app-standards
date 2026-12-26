@@ -17,7 +17,7 @@ A repo's `.claude/commands/wrap-up.md` adds only its own steps (its checks, its 
    since, or now covered by a test). He decides; nothing leaves the list unasked.
 3. **Lessons and decisions, each on its level.** For every new rule, preference, trap or fact, ask top-down; the
    first yes wins:
-   - Would it hold for **any app on any platform** (a value, a way of working with him)? → L1, this file.
+   - Would it hold for **any app on any platform** (a value, a way of working with him)? → L1, `how-i-build.md` or its part in `rules/`.
    - For **every app of one platform**? → L2: `mobile.md`, `STANDARD.md` or a Tekla skill.
    - Only for **this app**? → L3, by kind: how to work on it → `CLAUDE.md`; looks → `docs/STYLE.md`; a gap in the
      platform standard closed → `docs/STATUS.md` (or the status table); a trap that cost time → the repo's traps
