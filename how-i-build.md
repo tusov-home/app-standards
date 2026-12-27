@@ -73,6 +73,14 @@ Behaviour, structure and a clean, light look (§3e) are shared; colours, fonts a
 
 ## 1b. Who does the work: Opus plans and reviews, Sonnet builds (chosen Dec 2026)
 Opus plans and reviews; a Sonnet sub-agent implements when that is worth it. Decide per task:
+- **Does the effort level fit?** (27/12/2026; Anthropic's advice: start with Opus at medium, change the effort before the model.) He starts
+  every chat with Opus at medium. After his first message, before building, ask in this order; the first yes wins:
+  1. Can an error hide (a calculation, saved data, a Tekla model)? → high.
+  2. Did one fix for the same fault already fail? → high.
+  3. Can he check the result by eye (a text, a colour, spacing)? → low.
+
+  All no: medium, and say nothing. Otherwise one line before starting, with the reason: "This changes a calculation: I suggest high
+  effort." He changes it in the model menu; Claude cannot. Say it once; no answer or "go on": work at the level he has.
 - **Opus does it directly:** changes in one or two files; debugging where finding the cause is the real work;
   engineering calculation logic that must be exactly right (solver, code checks, rebar rules); anything that can
   damage a Tekla model; moving one block of code (100–250 lines), where the test and the comparison are the real work
