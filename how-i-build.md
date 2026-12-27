@@ -122,7 +122,7 @@ The app points to the next step, one primary button per state; every refusal nam
 
 ## 3c. Symbols and clickable sketches → `rules/screens.md`
 
-## 3d. Less is more, and changes keep the old way (every app, lifted from the work tools 13/12/2026)
+## 3d. Less is more, and a better way replaces the old one (every app, lifted from the work tools 13/12/2026)
 - **Less is more:** short labels, plain words, no decorative noise (he removed ☐ boxes and ▲▼ arrows from Gantt).
 - **Structure carries information:** borders, dividers, numbering and small labels appear only when they tell the
   user something; numbers (1, 2, 3) only for a real sequence.
@@ -130,9 +130,10 @@ The app points to the next step, one primary button per state; every refusal nam
 - **The button that starts a mode also ends it, in the same place** (Part Coach, 23/12/2026: Notes turns into Done, Time lyrics
   into Stop, as Play turns into Pause). No second button elsewhere to look for, and its neighbours do not move.
 - **No secret gestures:** every double-click, drag, long-press or modifier key is named in a tooltip and in Help.
-- **Changing an existing behaviour keeps the old one as a setting** ("a default with a switch"); the old code path
-  stays untouched. **Exception:** a check that makes data or a model *invalid* is one strict rule with no setting: an
-  error that says how to correct it.
+- **A better way replaces the old one** (27/12/2026, his choice; before, the old way always stayed as a setting): when a comparison or
+  his own try shows that the new way is better, the old one goes, with its setting and its code. Not clearly better, or a matter of
+  taste: ask him, with a setting for the old way as one option. Old files keep opening. A check that makes data or a model *invalid*
+  is always one strict rule with no setting: an error that says how to correct it.
 - **Renamed or moved something? Search every text for the old name before delivery** (22/12/2026): Help, handbook,
   hints, tooltips, error messages, reports, README and guides. A text that names a place that no longer exists sends
   the user the wrong way, and tests do not see it. Old changelog entries keep the old name.
@@ -216,6 +217,10 @@ phone apps, the status table in `STANDARD.md` for work tools).
 - Commit code, CHANGELOG, README and TODO together, and say exactly what changed and where it goes (which file to
   open or upload, or which run to check). Keep the README current: what the app is, how to use it, keyboard
   shortcuts, files, privacy, credits.
+- **Say what you work on before you build** (STM, 27/12/2026: two sessions changed the same checks and both took 1.147.0; bringing them
+  together cost a full round of tests): fetch, then push one line to the top of *Next* in the app's `TODO.md`:
+  `In work (27/12 13:05): strut widths in Generate`. A line of another session about the same part: tell him before you start. The line goes
+  with the delivery; one older than a day is left over: ask him.
 - **Another session may push at the same time** (learned 22/12/2026): `git fetch` before the commit. A refused push: read
   what came in, put your work on top (`git rebase`), test again, push. Never force.
   **Choose the version number last** (STM, 26/12/2026: the same number was taken twice): fetch, take in what is new, then number, full
