@@ -163,7 +163,7 @@ macros are one `.cs` file each (the Tekla skills). The principles are the same e
 The table at the top says which file, §1 when to read it. Each
 L2 file holds the platform's layout, tests and delivery details; they are deliberately not repeated here, so they
 cannot drift. When an app closes a gap in its platform standard, update the app's own status (`docs/STATUS.md` for
-phone apps, the status table in `STANDARD.md` for work tools).
+phone apps, `docs/STANDARD-STATUS.md` in engineeringtools for work tools).
 
 ## 7. Versioning, testing, delivery
 - **Versions** (chosen Nov 2026, all apps, tools and macros): **MAJOR.MINOR.PATCH**, digits only, no dates, each

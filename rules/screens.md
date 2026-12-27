@@ -47,7 +47,7 @@ signifiers, feedback, constraints; Nielsen's heuristics).
 8. **Recognise, don't recall:** recent files, units next to numbers, current mode visible, shortcuts in tooltips and menus.
 9. **Prevent before warning:** limits, pick lists, snapping; ask "are you sure?" only where undo cannot help.
 Before building a screen, list its states (empty, editing, done, error, unsaved, read-only) with the primary action,
-hint and empty text for each; keep the list in the README under *States and next actions*.
+hint and empty text for each; keep the list under *States and next actions* in the README, or in the part its → names (`docs/UI.md`).
 
 ## 3c. Symbols and clickable sketches (every app, learned 11/12/2026)
 - **Greek letters and maths symbols never sit inside `text-transform: uppercase`**: it turns η into H, α into Α, σ into Σ.
