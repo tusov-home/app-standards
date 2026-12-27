@@ -232,9 +232,10 @@ Regularly check for **dead code, duplicate logic, unused components and unnecess
 - **Suggest, don't silently delete:** list the findings in a short "Cleanup suggestions" block (file, what, why it is
   safe, estimated lines saved), then do the ones he agrees to. Pure removals with no behaviour change can go in the
   same delivery if tests stay green.
-- **Do the texts still match the app?** (drift check, from Google's elephant-goldfish-model, 27/12/2026) Before each MINOR/MAJOR
-  version a fresh sub-agent compares the README, the Help and the app's row in its platform's status with the code. It lists only
-  the differences, each with the line in the text and the line in the code. Tõnis chooses per difference: correct the text, change
+- **Do the texts still match the app?** (drift check, from Google's elephant-goldfish-model, 27/12/2026) At every 10th MINOR version
+  (1.140, 1.150), before each MAJOR, and before someone new gets the app (not every MINOR: STM is already at 1.136), a fresh
+  sub-agent compares the README, the Help and the app's row in its platform's status with the code. It lists only the
+  differences, each with the line in the text and the line in the code. Tõnis chooses per difference: correct the text, change
   the code, or accept it and write down why.
 - **Moving code** (learned on Part Coach, 17/12/2026): first a test that describes today's behaviour and passes on the
   old code, then move without changing anything, then compare the results. Bugs found on the way are fixed and logged separately.
