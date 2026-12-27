@@ -81,12 +81,20 @@ Opus plans and reviews; a Sonnet sub-agent implements when that is worth it. Dec
   repetitive UI parts, repo-wide refactors, docs); long routine tasks that would fill the chat.
 - **The brief carries everything:** the sub-agent starts from zero and sees no chat, so give it the goal, files,
   steps, rules to follow (this file, the L2 file, the app's CLAUDE.md) and the checks that prove it works.
+- **Fresh eyes on the plan, before the build** (from Google's elephant-goldfish-model, 27/12/2026): for work that goes to Sonnet
+  and for high stakes, a reviewer sub-agent that never saw the chat reads the brief and the code, and changes nothing. First it says in its own
+  words what will be built and how the app works today: if that is wrong, the brief is unclear. Then it lists every decision the
+  brief leaves to the builder, and what already exists in the code. Opus repairs the brief; a choice that is Tõnis's goes to him.
+  One round, no report file. Small, clear changes skip it.
 - **Review before delivery:** read the diff, run the tests again, fix or send back. Opus owns the result.
 - **Fresh eyes for high stakes** (from ECC's santa-method, 20/12/2026): engineering calculation logic and anything
   that changes a Tekla model also get a reviewer sub-agent that never saw the plan. It gets only the rubric (the L2
   rules, e.g. STANDARD.md §0 or the Tekla safety list), the diff and the tests, and reports findings; Opus decides.
   One reviewer is enough. If the fixes change the calculation or the model edits again, the same reviewer looks once more
   at the fixes (learned on STM, 23/12/2026: the second look found two more faults).
+- **Every finding brings its evidence** (from elephant-goldfish-model, 27/12/2026), from any reviewer: the file and line, what goes wrong for whom
+  (§1, a fault somebody can meet), and **Blocker** (don't build or deliver), **Major** (fix now) or **Nit** (only if cheap). No
+  evidence: "not confirmed", and Opus checks it before acting on it.
 - Say it in one line when handing over ("Handing the build to Sonnet"). Tõnis can override either way.
 
 ## 2. His devices
@@ -224,6 +232,10 @@ Regularly check for **dead code, duplicate logic, unused components and unnecess
 - **Suggest, don't silently delete:** list the findings in a short "Cleanup suggestions" block (file, what, why it is
   safe, estimated lines saved), then do the ones he agrees to. Pure removals with no behaviour change can go in the
   same delivery if tests stay green.
+- **Do the texts still match the app?** (drift check, from Google's elephant-goldfish-model, 27/12/2026) Before each MINOR/MAJOR
+  version a fresh sub-agent compares the README, the Help and the app's row in its platform's status with the code. It lists only
+  the differences, each with the line in the text and the line in the code. Tõnis chooses per difference: correct the text, change
+  the code, or accept it and write down why.
 - **Moving code** (learned on Part Coach, 17/12/2026): first a test that describes today's behaviour and passes on the
   old code, then move without changing anything, then compare the results. Bugs found on the way are fixed and logged separately.
   An odd behaviour that is not clearly a bug (a question for Tõnis): the test records it as it is, and it goes to TODO
