@@ -23,6 +23,8 @@ A good app points to the next logical action; the user should never wonder "what
 signifiers, feedback, constraints; Nielsen's heuristics).
 1. **Highlight, don't jump.** Point to the next step without moving or opening anything by itself; the user decides.
    An automatic step is fine only when the user chose it (kept as a setting).
+   **The app shows where, the user places** (learned on STM, 27/12/2026): it marks the spot, says why and offers a button; it never
+   puts an object in his work by itself. Bars that appeared "randomly" only confused, and could not even be clicked.
 2. **One primary action per state.** At most one button carries the primary style, and it is the likely next step
    (e.g. Generate → Assess; Save while there are unsaved changes). A small pure `nextAction(state)` in `lib/` decides
    it and is unit tested.
@@ -39,6 +41,8 @@ signifiers, feedback, constraints; Nielsen's heuristics).
      vocabulary list (where it lives: the L2 file says). Name things by what the user does, not by how the code
      works. Short, plain sentences (B1 English).
 7. **Show where you are** in multi-step work (a quiet step strip: done ✓, current in full ink, §3e); every step can always be opened.
+   **A sign-off that can be skipped decides nothing** (learned on STM, 27/12/2026: *Accept the model* was saved, but nothing depended
+   on it). Make it a real gate, or leave it out.
    A step may change only its own objects (his choice, STM 1.136); a refused change says which step does it.
 8. **Recognise, don't recall:** recent files, units next to numbers, current mode visible, shortcuts in tooltips and menus.
 9. **Prevent before warning:** limits, pick lists, snapping; ask "are you sure?" only where undo cannot help.

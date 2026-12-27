@@ -37,3 +37,6 @@ Part of level 1, `how-i-build.md` (one folder up): read it when a test is writte
   let it check the real result (what is on the clipboard), not the message.
 - **Before a push, search the tests for the words and names you changed** (`grep -rn "Copied" tests`) and run those too (Budgeting,
   26/12/2026: one missed test cost an extra round of 5 minutes on GitHub).
+- **Find the cause before loosening a limit** (learned on STM, 27/12/2026): a test was red on GitHub by 1.3·10⁻⁷ against 10⁻⁷. The cause was
+  found first (another Node version, and the search keeps its best step), then the test got the app's own limit, 10⁻⁶. A test is
+  never stricter than what the app promises, and never looser without a reason written down.
