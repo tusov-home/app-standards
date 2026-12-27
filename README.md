@@ -4,11 +4,12 @@ The root of the rules for every app and tool Tõnis builds, and the phone app st
 
 ```
 how-i-build.md           level 1: values and workflow for everything; only here
-rules/                   level 1, the parts read only when they apply: screens.md, testing.md, wrap-up.md
+rules/                   level 1, the parts read only when they apply (table *What to read when* in how-i-build.md)
 mobile.md                level 2: the phone app standard (Budgeting, Kitchen, household and choir apps); only here
+mobile/                  level 2, its parts, read only when they apply (table *What to read when* in mobile.md)
 how-i-build/SKILL.md     the account pointer skill to how-i-build.md, with the few rules from the first minute
 phone-apps/SKILL.md      the account pointer skill to mobile.md (both account copies are identical to these files)
-tests/check_rules.py     keeps the pointer skills short and every "how-i-build §7" pointing at a real section
+tests/check_rules.py     keeps the pointer skills and the rule files short, every → at a real file and every "how-i-build §7" at a real section
 tests/phone_checks.py    the shared phone checks every phone app runs (mobile.md §14)
 tests/lint.py            reads the code for mistakes without running it: the level 1 lint rules, in tests/lint/ (see Lint)
 tests/slow_draw.py       runs an app's Playwright test with late drawing, to find checks that look too early (mobile.md §14)
@@ -83,8 +84,8 @@ never copies. Behaviour, structure and a clean, light look (how-i-build §3e) ar
 
 | Level | Edit | Then |
 |---|---|---|
-| L1 | `how-i-build.md` here | nothing: the `how-i-build` account skill only points here (since 22/12/2026) |
-| L2 phone | `mobile.md` here | nothing: the `phone-apps` account skill only points here |
+| L1 | `how-i-build.md` or its part in `rules/` here | nothing: the `how-i-build` account skill only points here (since 22/12/2026) |
+| L2 phone | `mobile.md` or its part in `mobile/` here | nothing: the `phone-apps` account skill only points here |
 | L2 work tools, Tekla | the file in that repo | nothing |
 | L3 | the app's repo | nothing |
 

@@ -3,7 +3,9 @@
 
 1. The pointer skills stay short. A rule added to a pointer would need a skill card again and exist twice.
 2. Every file the pointers and how-i-build.md name in this repo exists, so a chat that follows them finds the rules.
-3. Every "how-i-build §7b" and "mobile.md §15", here and in the folders given, is a section that exists.
+3. The rule files stay short, so a session reads only what its task needs. Every part is named in the table of its main file, and a
+   heading "## 7b. … → `rules/hygiene.md`" finds its section there.
+4. Every "how-i-build §7b" and "mobile.md §15", here and in the folders given, is a section that exists.
 """
 import re
 import sys
@@ -11,6 +13,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LIMIT = {"how-i-build/SKILL.md": 65, "phone-apps/SKILL.md": 35}  # lines
+SIZE = {"how-i-build.md": 22000, "mobile.md": 8000}  # characters; read in every session
+PART = 9000  # characters of one part in rules/ or mobile/
 RULES = {"how-i-build": ROOT / "how-i-build.md", "mobile.md": ROOT / "mobile.md"}
 bad = []
 
@@ -23,9 +27,22 @@ for name, most in LIMIT.items():
         if file not in ("CLAUDE.md", "README.md", "TODO.md", "SKILL.md") and not (ROOT / file).is_file():
             bad.append(f"{name} names {file}, which is not in this repo")
 
-for file in re.findall(r"`(rules/[\w-]+\.md)`", RULES["how-i-build"].read_text(encoding="utf-8")):
-    if not (ROOT / file).is_file():
-        bad.append(f"how-i-build.md names {file}, which is not in this repo")
+for main, folder in (("how-i-build.md", "rules"), ("mobile.md", "mobile")):
+    text = (ROOT / main).read_text(encoding="utf-8")
+    if len(text) > SIZE[main]:
+        bad.append(f"{main} has {len(text)} characters, at most {SIZE[main]}: move a part to {folder}/ (rules/rule-tree.md, 5)")
+    named = set(re.findall(rf"`({folder}/[\w-]+\.md)`", text))
+    there = {f"{folder}/{p.name}" for p in (ROOT / folder).glob("*.md")}
+    bad += [f"{main} names {f}, which is not in this repo" for f in sorted(named - there)]
+    table = set(re.findall(rf"^\|.*`({folder}/[\w-]+\.md)`", text, re.M))
+    bad += [f"{f} has no row under What to read when in {main}, so nobody reads it" for f in sorted(there - table)]
+    for f in sorted(there):
+        size = len((ROOT / f).read_text(encoding="utf-8"))
+        if size > PART:
+            bad.append(f"{f} has {size} characters, at most {PART}: split it")
+    for section, f in re.findall(rf"^## (\d+[a-z]?)\. .*→ `({folder}/[\w-]+\.md)`", text, re.M):
+        if f in there and not re.search(rf"^## {section}\. ", (ROOT / f).read_text(encoding="utf-8"), re.M):
+            bad.append(f"{main} §{section} points to {f}, which has no §{section}")
 
 sections = {rule: set(re.findall(r"^## (\d+[a-z]?)\.", path.read_text(encoding="utf-8"), re.M)) for rule, path in RULES.items()}
 count = 0

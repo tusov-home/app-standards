@@ -29,27 +29,21 @@ L1  app-standards/how-i-build.md         values and workflow for everything (ski
 |---|---|
 | Something on a screen changes (layout, buttons, words, keys, sketches) | `rules/screens.md` (§3, §3b, §3c, §3e) |
 | A test is written or changed | `rules/testing.md` (part of §7) |
+| A sub-agent builds or reviews; a calculation, or a macro that writes to a Tekla model or drawing, is changed | `rules/delegating.md` (part of §1b) |
+| End of a larger change, a file over ~400 lines, before a MINOR or MAJOR version, moving code | `rules/hygiene.md` (§7b) |
+| Something is broken or slow, or a test fails only sometimes | `rules/debugging.md` (§7c) |
+| A rule is added, changed or moved | `rules/rule-tree.md` |
 | Wrap-up | `rules/wrap-up.md` (§10) |
 
-**How the tree stays clean:**
-1. **Each rule lives at exactly one level:** the highest level where it is true. A new lesson: true for every app →
-   here; for one platform → that L2 file; for one app → that app's repo.
-2. **Lower levels only add or narrow, never repeat.** An app's CLAUDE.md says "follow L1 and L2, plus these rules".
-3. **Each level points up, never copies.** All levels live only in their repo; the claude.ai account holds short pointer
-   skills to them (`how-i-build`, `phone-apps`, the two Tekla skills). Per-app facts (status of the standard, versions)
-   stay in the app's repo.
-4. **Outside rulesets (skills, plugins, guides) are a quarry, not a second rulebook:** take the single ideas that fit,
-   write each on its level here, and name the source. Don't install the package next to this tree.
-
-**Changing a rule** (any level): edit the file in its repo and commit. Nothing to send, the next chat reads it. Only when
-a pointer skill itself changes (`how-i-build/SKILL.md`: the way here, or one of its few first-minute rules) does Tõnis
-get a skill card with the same text. New rules go here, never into the pointer: `tests/check_rules.py` keeps it short.
+**Each rule lives at exactly one level,** the highest where it is true; lower levels only add or narrow. Read a part the moment its row fits,
+also when that is halfway through the work.
 Behaviour, structure and a clean, light look (§3e) are shared; colours, fonts and mood are free.
 
 ## 1. Before building: ask, keep it simple
 - **Read first, then ask** (learned 16/12/2026: a skill loads only itself). Before the first question or any code,
-  read this file, the level 2 file (both with the parts their *What to read when* names for the task) and the app's `CLAUDE.md`, `README.md` and `TODO.md` in full; if an output is cut off, read the
-  rest. Name them in one line ("Read: how-i-build.md, STANDARD.md, Gantt README, TODO"). Longer docs only when the task needs them.
+  read this file, the level 2 file (both with the parts their *What to read when* names for the task) and the app's `CLAUDE.md`, `README.md` and `TODO.md` in full (one tool in a
+  shared repo: the repo's own CLAUDE.md and TODO count too); if an output is cut off, read the rest. **A table *What to read* in any of them decides
+  about the longer docs it names:** only the rows that fit the task. Name them in one line ("Read: how-i-build.md, STANDARD.md, Gantt README, TODO"). Longer docs only when the task needs them.
 - For anything bigger than a small, clear change, ask 1–4 short clarifying questions first (use the question tool,
   recommended option first). He does not want things overcomplicated. If he leaves a question open, take the
   recommended option and say so.
@@ -87,23 +81,9 @@ Opus plans and reviews; a Sonnet sub-agent implements when that is worth it. Dec
   (learned on Part Coach, 18/12/2026).
 - **Hand to Sonnet:** a new feature or module across several files once the plan is clear; volume work (many tests,
   repetitive UI parts, repo-wide refactors, docs); long routine tasks that would fill the chat.
-- **The brief carries everything:** the sub-agent starts from zero and sees no chat, so give it the goal, files,
-  steps, rules to follow (this file, the L2 file, the app's CLAUDE.md) and the checks that prove it works.
-- **Fresh eyes on the plan, before the build** (from Google's elephant-goldfish-model, 27/12/2026): for work that goes to Sonnet
-  and for high stakes, a reviewer sub-agent that never saw the chat reads the brief and the code, and changes nothing. First it says in its own
-  words what will be built and how the app works today: if that is wrong, the brief is unclear. Then it lists every decision the
-  brief leaves to the builder, and what already exists in the code. Opus repairs the brief; a choice that is Tõnis's goes to him.
-  One round, no report file. Small, clear changes skip it.
-- **Review before delivery:** read the diff, run the tests again, fix or send back. Opus owns the result.
-- **Fresh eyes for high stakes** (from ECC's santa-method, 20/12/2026): engineering calculation logic and anything
-  that changes a Tekla model also get a reviewer sub-agent that never saw the plan. It gets only the rubric (the L2
-  rules, e.g. STANDARD.md §0 or the Tekla safety list), the diff and the tests, and reports findings; Opus decides.
-  One reviewer is enough. If the fixes change the calculation or the model edits again, the same reviewer looks once more
-  at the fixes (learned on STM, 23/12/2026: the second look found two more faults).
-- **Every finding brings its evidence** (from elephant-goldfish-model, 27/12/2026), from any reviewer: the file and line, what goes wrong for whom
-  (§1, a fault somebody can meet), and **Blocker** (don't build or deliver), **Major** (fix now) or **Nit** (only if cheap). No
-  evidence: "not confirmed", and Opus checks it before acting on it.
 - Say it in one line when handing over ("Handing the build to Sonnet"). Tõnis can override either way.
+- **Before a sub-agent builds or reviews, read `rules/delegating.md`:** the brief, fresh eyes on the plan, the review before delivery, and the
+  fresh-eyes review that engineering calculation logic and Tekla model changes always get.
 
 ## 2. His devices
 - **Phone: Android** (Chrome). **Laptop: Windows** (Chrome or Edge). For longer development and editing sessions he
@@ -232,55 +212,13 @@ phone apps, the status table in `STANDARD.md` for work tools).
   **Get write access before asking** (22/12/2026, Keys): `add_repo` with `access: "push"`. A public repo can be cloned without
   it, so a missing right shows only when the push is refused, after his OK.
 
-## 7b. Code hygiene (global rule, every app)
-Regularly check for **dead code, duplicate logic, unused components and unnecessary complexity**, and suggest cleanup.
-- **When:** at the end of every larger change, whenever a file passes ~400 lines, and before each MINOR/MAJOR version bump.
-- **What to look for:** functions, CSS classes, DOM ids and files nothing uses any more; the same logic in two places
-  (move it to `lib/` or `shared/`); leftover flags, commented-out blocks and old migration paths that are no longer
-  reachable; abstractions with one caller; settings nobody can change; **swallowed errors**: an empty `catch`,
-  `.catch(() => {})` or an error turned into `null`, `[]` or a default, with no comment saying why that is safe (from
-  ECC's silent-failure-hunter, 20/12/2026). Near a save, delete or send, treat one as a bug until shown harmless (§5).
-- **How:** search for each export and selector before calling it unused (`grep -rn`); for work tools, let the build
-  print a short list of unreferenced functions as a warning, never a build failure.
-- **Suggest, don't silently delete:** list the findings in a short "Cleanup suggestions" block (file, what, why it is
-  safe, estimated lines saved), then do the ones he agrees to. Pure removals with no behaviour change can go in the
-  same delivery if tests stay green.
-- **Do the texts still match the app?** (drift check, from Google's elephant-goldfish-model, 27/12/2026) At every 10th MINOR version
-  (1.140, 1.150), before each MAJOR, and before someone new gets the app (not every MINOR: STM is already at 1.136), a fresh
-  sub-agent compares the README, the Help and the app's row in its platform's status with the code. It lists only the
-  differences, each with the line in the text and the line in the code. Tõnis chooses per difference: correct the text, change
-  the code, or accept it and write down why.
-- **Moving code** (learned on Part Coach, 17/12/2026): first a test that describes today's behaviour and passes on the
-  old code, then move without changing anything, then compare the results. Bugs found on the way are fixed and logged separately.
-  An odd behaviour that is not clearly a bug (a question for Tõnis): the test records it as it is, and it goes to TODO
-  *Ideas*, not changed in the move (18/12/2026).
-  Code that calculates or edits: run many random steps (a fixed seed) through the old and the new code; the results must be equal.
-  Compare old with old first: if that differs (a real clock, loading), repair the comparison before judging the new code.
-- **Check by machine** for names used but not defined (easy to miss when code moves) and for code swallowed by a `//`
-  comment: two Part Coach checks never ran because of that. The shared linter `tests/lint.py` (app-standards README, *Lint*) finds
-  both, and hidden errors, unused names, storage outside its module and files over 600 lines. Old findings are recorded, new ones fail.
-- Every cleanup keeps old data files loading, runs the full unit and UI tests, and is logged in CHANGELOG.md as "Cleanup".
-- Ideas that are bigger than a quick tidy go into TODO.md under *Ideas*.
+## 7b. Code hygiene (global rule, every app) → `rules/hygiene.md`
+Look for dead code, duplicate logic and hidden errors at the end of every larger change, when a file passes ~400 lines and before each
+MINOR/MAJOR version; every 10th MINOR also a drift check of the texts. Before moving code: first a test of today's behaviour.
+Suggest cleanup, never delete silently.
 
-## 7c. Debugging and optimising: a feedback loop, not guesses (global rule, chosen 12/12/2026)
-Learned on the Tekla macros, where nothing can run before Tõnis runs it. He gives as much feedback as needed; ask for
-exactly what helps, then get sharp code out fast.
-- **The code reports what it saw:** inputs, intermediate values, decisions taken, and how long each step took
-  (`performance.now()`, a timestamp per step). Write it where Claude can read it: a log file in a connected folder,
-  the feedback notes (`Ctrl+Alt+F`), a copyable diagnostics block, or the console in Playwright.
-- **Read the results yourself** where a folder is connected; otherwise ask for exactly one thing: a run, a log, a
-  screenshot, a recording or a sample file (made-up data where possible).
-- **Measure before optimising:** time the steps, then speed up the slow one. Guesses about the slow part are often
-  wrong (the Tekla drawing check took 28 s, estimated "a few seconds").
-- **A failed fix gets more logging, not another guess:** add the values that would explain it and ask for one more run.
-- **Reproduce first:** turn the report into a failing test or Playwright check where possible, then fix until it passes.
-- **Click-path audit when the tests pass but the bug is real** (from ECC, 20/12/2026): for that button, list every
-  call its handler makes, in order, and ask: does a later call undo an earlier one, can an async answer arrive late
-  (§4), and is the final state what the button's label promises?
-- **A test that fails only sometimes is a finding, not bad luck** (learned 17/12/2026: one led to lost edits in Part
-  Coach). Run it several times on the old and the new code, log what differs, and don't publish before the cause is known.
-- **Close the loop:** record what the run confirmed (README *Tested on*, TODO *To check by hand*, the right level of
-  this tree when it is a lasting fact), and remove temporary diagnostics once the question is answered (7b).
+## 7c. Debugging and optimising: a feedback loop, not guesses (global rule, chosen 12/12/2026) → `rules/debugging.md`
+Reproduce first, measure before optimising; a failed fix gets more logging, not another guess.
 
 ## 8. Teaching as we go (Tõnis wants to learn)
 After each change, add a short **"What changed, and why"** (2–4 sentences, plain words):
