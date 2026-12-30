@@ -13,8 +13,9 @@ A repo's `.claude/commands/wrap-up.md` adds only its own steps (its checks, its 
    `later:` markers too (`grep -rn "later:"`, skipping `node_modules` and build output) and make sure each has a line
    under *Ideas*.
    **Keep "To check by hand" short** (24/12/2026: Part Coach had almost 80 open checks, so the important ones got lost):
-   show him the 5 most important ones, and suggest which old ones can go (used every day without a problem, changed
-   since, or now covered by a test). He decides; nothing leaves the list unasked.
+   **at most 10 per app** (his choice, 30/12/2026). A full list: test or drop some before adding one. First to go: used every day
+   without a problem, changed since, or now covered by a test. Last to go: what daily use does not show (a restore, a wrong
+   number, a wrong scale). He decides; nothing leaves the list unasked.
 3. **Lessons and decisions, each on its level.** For every new rule, preference, trap or fact, ask top-down; the
    first yes wins:
    - Would it hold for **any app on any platform** (a value, a way of working with him)? → L1, `how-i-build.md` or its part in `rules/`.
