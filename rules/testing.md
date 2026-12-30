@@ -35,6 +35,8 @@ Part of level 1, `how-i-build.md` (one folder up): read it when a test is writte
 - **An old test turns red after a fix? First look at the screen: who is right?** (learned on Budgeting, 26/12/2026: a test expected
   "Copied" in a browser that was not allowed to copy, so it protected the bug.) Change the test only when the app is right, and
   let it check the real result (what is on the clipboard), not the message.
+- **A new browser test runs five times before the first push** (learned on STM, 30/12/2026): it was green once here and red on GitHub, because a second message
+  covered the first. Five short runs cost less than one round on GitHub.
 - **Before a push, search the tests for the words and names you changed** (`grep -rn "Copied" tests`) and run those too (Budgeting,
   26/12/2026: one missed test cost an extra round of 5 minutes on GitHub).
 - **Find the cause before loosening a limit** (learned on STM, 27/12/2026): a test was red on GitHub by 1.3·10⁻⁷ against 10⁻⁷. The cause was
