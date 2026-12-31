@@ -10,7 +10,8 @@ Part of level 1, `how-i-build.md` (one folder up): read it before a sub-agent bu
   brief leaves to the builder, and what already exists in the code. Opus repairs the brief; a choice that is Tõnis's goes to him.
   One round, no report file. Small, clear changes skip it.
 - **Several builders at the same time** (30/12/2026, STM 1.158: four parts in one session): each one gets a work copy of its own (`git worktree`) and its own
-  files, named in the brief. Versions, changelogs and todo lists belong to the lead alone. The lead brings the parts in one at a time and runs the tests after each.
+  files, named in the brief. Versions, changelogs and todo lists belong to the lead alone. The lead brings the parts in one at a time and runs the tests after each,
+  **only after the builder's final report** (31/12/2026, STM 1.161.0: merged while the builder still worked, its last commit was missing, and the fault went out). Before the push: `git log main..<branch>` is empty.
 - **Review before delivery:** read the diff, run the tests again, fix or send back. Opus owns the result.
 - **Fresh eyes for high stakes** (from ECC's santa-method, 20/12/2026): engineering calculation logic and anything
   that changes a Tekla model also get a reviewer sub-agent that never saw the plan. It gets only the rubric (the L2
